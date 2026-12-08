@@ -6,10 +6,12 @@ import {validRecord} from './validation.js';
 import {connectCloud} from './cloud.js';
 import {sessionEvents} from './session.js';
 import juzStarts from './juz.json';
+import azkar from './azkar.json';
+import {suggestedSet,countDhikr,doneCount} from './azkar.js';
 
 const base=import.meta.env.BASE_URL;
 const $=s=>document.querySelector(s), icon=(name)=>`<i class="ph ph-${name}" aria-hidden="true"></i>`;
-let store,quran,records=[],config={},cloud,view='today',savedTab='bookmarks',status={message:'Saved on this device'},busy=false,noticeTimer,syncTimer,scrollTimer,reached=0;
+let store,quran,records=[],config={},cloud,view='today',savedTab='bookmarks',status={message:'Saved on this device'},busy=false,noticeTimer,syncTimer,scrollTimer,reached=0,azkarSet=null,azkarDay=null;
 const defaults={goal:5,previousGoal:5,goalEffective:'0000-01-01',timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,theme:'light',fontSize:36};
 const record=id=>records.find(r=>r.id===id);
 const settings=()=>({...defaults,...record('settings')?.data});
@@ -31,13 +33,38 @@ async function save(id,kind,data,renderUI=true){
 function updateStatus(s){status=s;const el=$('#sync-status');if(el){el.textContent=s.message;el.title=s.detail||s.message;}const account=$('#account-status');if(account)account.textContent=s.message;}
 function render(){
  const set=settings();document.documentElement.dataset.theme=set.theme;document.documentElement.style.setProperty('--arabic-size',`${set.fontSize}px`);
- const navigation=[['today','house','Today'],['quran','book-open','Quran'],['saved','bookmark-simple','Saved']];
+ const navigation=[['today','house','Today'],['quran','book-open','Quran'],['azkar','hands-praying','Azkar'],['saved','bookmark-simple','Saved']];
  const tab=view==='journey'||view==='settings'?'today':view,reading=view==='quran';
  $('#app').innerHTML=`<aside class="sidebar"><a href="#today" class="brand" aria-label="Tilawah home"><img src="${base}icon.svg" alt=""/><span>Tilawah<small>YOUR DAILY CONNECTION</small></span></a><nav aria-label="Main navigation">${navigation.map(([id,i,label])=>`<button data-view="${id}" class="nav-item ${tab===id?'active':''}" ${tab===id?'aria-current="page"':''}>${icon(i)}<span>${label}</span></button>`).join('')}</nav><div class="sidebar-footer"><button data-view="settings" class="nav-item ${view==='settings'?'active':''}">${icon('sliders-horizontal')}<span>Settings & help</span></button></div></aside>
- <div class="workspace">${reading?'':`<header class="topbar"><a href="#today" class="mobile-brand"><img src="${base}icon.svg" alt=""/>Tilawah</a><span class="desktop-kicker"></span><div class="top-actions"><span class="save-dot" aria-hidden="true"></span><span id="sync-status" class="sync-status">${esc(status.message)}</span><button class="icon-button" data-view="settings" aria-label="Settings">${icon('sliders-horizontal')}</button></div></header>`}<main id="main" tabindex="-1">${view==='today'?todayPage():reading?reader():view==='journey'?progress():view==='saved'?saved():preferences()}</main>${reading?'':'<footer class="attribution">Arabic: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> · Translation by <a href="https://www.clearquran.com" target="_blank" rel="noopener">Talal Itani, ClearQuran.com</a></footer>'}</div>
+ <div class="workspace">${reading?'':`<header class="topbar"><a href="#today" class="mobile-brand"><img src="${base}icon.svg" alt=""/>Tilawah</a><span class="desktop-kicker"></span><div class="top-actions"><span class="save-dot" aria-hidden="true"></span><span id="sync-status" class="sync-status">${esc(status.message)}</span><button class="icon-button" data-view="settings" aria-label="Settings">${icon('sliders-horizontal')}</button></div></header>`}<main id="main" tabindex="-1">${view==='today'?todayPage():reading?reader():view==='azkar'?azkarPage():view==='journey'?progress():view==='saved'?saved():preferences()}</main>${reading?'':'<footer class="attribution">Arabic: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> · Translation by <a href="https://www.clearquran.com" target="_blank" rel="noopener">Talal Itani, ClearQuran.com</a></footer>'}</div>
  <nav class="mobile-nav" aria-label="Mobile navigation">${navigation.map(([id,i,label])=>`<button data-view="${id}" ${tab===id?'aria-current="page"':''} class="${tab===id?'active':''}">${icon(i)}<span>${label}</span></button>`).join('')}</nav>${picker()}${finishDialog()}<dialog id="note-dialog" aria-labelledby="note-heading"><form method="dialog"><button class="icon-button close-dialog" aria-label="Close note">${icon('x')}</button></form><p class="eyebrow">A MOMENT OF REFLECTION</p><h2 id="note-heading">Your note</h2><p id="note-reference" class="muted"></p><label for="note-text" class="sr-only">Personal note</label><textarea id="note-text" maxlength="10000" placeholder="What does this ayah bring to mind?"></textarea><p id="note-status" class="muted">Notes save automatically on this device.</p></dialog>`;
  bind();
  if(reading)enterReader();
+}
+const setIcons={morning:'sun-horizon',evening:'moon',salah:'hands-praying',sleep:'bed',waking:'sun'};
+// In-memory counts are the source of truth while tapping; each tap writes the whole day to a local (never synced) record.
+const azkarCounts=()=>{const day=today();if(azkarDay?.day!==day)azkarDay={day,counts:structuredClone(record(`azkar:${day}`)?.data||{})};return azkarDay.counts;};
+const currentSet=()=>azkar.sets.find(s=>s.id===suggestedSet(Number(new Intl.DateTimeFormat('en',{hour:'numeric',hourCycle:'h23',timeZone:settings().timezone}).format(new Date()))));
+const saveAzkar=()=>store.putRecord(`azkar:${azkarDay.day}`,'local',structuredClone(azkarDay.counts)).catch(()=>toast('Could not save your count on this device.'));
+function azkarPage(){
+ const counts=azkarCounts();
+ if(!azkarSet){
+  const now=currentSet().id;
+  return `<section class="page-wrap"><h1>Azkar</h1><div class="surah-list">${azkar.sets.map(s=>{const d=doneCount(counts,s);return `<button class="surah-row" data-azkar="${s.id}"><span class="surah-number">${icon(setIcons[s.id])}</span><span class="surah-row-title"><strong>${esc(s.title)}</strong><small>${d===s.items.length?'Complete today':`${d} of ${s.items.length} done today`}${s.id===now?' · now':''}</small></span>${icon('caret-right')}</button>`;}).join('')}</div><p class="muted">From <a href="${azkar.source.url}" target="_blank" rel="noopener">${esc(azkar.source.name)}</a>.</p></section>`;
+ }
+ const s=azkar.sets.find(x=>x.id===azkarSet),c=counts[s.id]||{};
+ return `<section class="page-wrap azkar"><button class="text-link back" data-azkar-list>${icon('arrow-left')}Azkar</button><div class="section-heading"><h1>${esc(s.title)}</h1><span class="muted"><strong id="azkar-done">${doneCount(counts,s)}</strong> / ${s.items.length}</span></div>${s.note?`<p class="muted">${esc(s.note)}</p>`:''}<p class="muted">Tap a dhikr each time you say it.</p>
+ <ol class="dhikr-list">${s.items.map(i=>{const n=Math.min(Number(c[i.id])||0,i.repeat);return `<li class="dhikr ${n>=i.repeat?'done':''}" data-dhikr="${i.id}"><p class="arabic" lang="ar" dir="rtl">${esc(i.arabic)}</p><p class="translation">${esc(i.english)}</p><button class="counter" aria-label="Count this dhikr">${icon('check')}<span>${n} / ${i.repeat}</span></button></li>`;}).join('')}</ol>
+ <button class="secondary" id="azkar-reset">${icon('arrow-counter-clockwise')}Start again</button></section>`;
+}
+function openAzkar(id){azkarSet=id;view='azkar';render();window.scrollTo(0,0);}
+function tapDhikr(li){
+ if(getSelection().toString())return;
+ const s=azkar.sets.find(x=>x.id===azkarSet),item=s.items.find(i=>String(i.id)===li.dataset.dhikr),was=li.classList.contains('done');
+ const n=countDhikr(azkarCounts(),s.id,item);
+ li.querySelector('.counter span').textContent=`${n} / ${item.repeat}`;
+ if(n>=item.repeat&&!was){li.classList.add('done');$('#azkar-done').textContent=doneCount(azkarCounts(),s);li.nextElementSibling?.scrollIntoView({behavior:'smooth',block:'start'});}
+ void saveAzkar();
 }
 function todayPage(){
  const st=stats(),g=goal(),n=st.days[today()]?.count||0,{surah,ayah}=position(),s=quran.surahs[surah-1];
@@ -45,6 +72,7 @@ function todayPage(){
  const date=new Date(today()+'T12:00:00Z').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
  return `<section class="page-wrap today"><p class="eyebrow">${esc(date.toUpperCase())}</p><h1>Assalamu alaikum.</h1>
  <button class="continue-card" data-view="quran"><span class="eyebrow">CONTINUE READING</span><span class="continue-title"><strong>${esc(s.englishName)}</strong><span class="surah-row-arabic" lang="ar" dir="rtl">${esc(s.name)}</span></span><span class="continue-meta">Ayah ${ayah} of ${s.verses.length} · Juz ${juzOf(surah,ayah)}</span><span class="continue-go">Open ${icon('arrow-right')}</span></button>
+ ${(()=>{const z=currentSet(),d=doneCount(azkarCounts(),z);return `<button class="panel azkar-card" data-azkar="${z.id}"><span class="surah-number">${icon(setIcons[z.id])}</span><span class="surah-row-title"><strong>${esc(z.title)}</strong><small>${d===z.items.length?'Complete today':`${d} of ${z.items.length} done`}</small></span>${icon('arrow-right')}</button>`;})()}
  <section class="panel"><div class="section-heading"><h2>Today’s goal</h2><span class="muted"><strong>${n}</strong> / ${g} ayahs</span></div><div class="goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(n,g)}" aria-label="Today’s goal"><span style="width:${Math.min(100,n/g*100)}%"></span></div><p class="muted">${n>=g?'Goal complete. May it be accepted.':n?`${g-n} more to reach today’s goal.`:'A few ayahs is enough to begin.'}</p></section>
  <section class="panel"><div class="section-heading"><h2>This week</h2><span class="muted">${icon('flame')} ${st.streak} day streak</span></div><div class="calendar week">${week.map(d=>{const a=st.days[d],done=a&&a.count>=a.goal;return `<div class="calendar-day ${done?'complete':a?'partial':''} ${d===today()?'today':''}" title="${d}: ${a?.count||0} ayahs"><span>${new Date(d+'T12:00:00Z').toLocaleDateString('en',{weekday:'short',timeZone:'UTC'}).slice(0,1)}</span><strong>${Number(d.slice(-2))}</strong><small>${done?'✓':a?.count||'·'}</small></div>`;}).join('')}</div><button class="text-link" data-view="journey">Your journey ${icon('arrow-right')}</button></section></section>`;
 }
@@ -82,7 +110,7 @@ function preferences(){
  <section class="panel"><h2>A gentle reminder.</h2><p class="muted">One daily nudge, only if your reading goal is still waiting.</p><label class="setting-row"><span>Reminder time</span><input id="reminder-time" type="time" value="${esc(record('reminder')?.data.time||'20:00')}"/></label><button id="enable-reminder" class="secondary">${icon('bell')} ${record('reminder')?.data.enabled?'Update reminder':'Enable reminder'}</button>${record('reminder')?.data.enabled?'<button id="disable-reminder" class="text-button">Turn off</button>':''}${!config.vapidPublicKey?'<p class="setup-note">Scheduled reminders need the optional free reminder service. No notification permission is requested until it is configured.</p>':''}</section>
  <section class="panel"><h2>Keep Tilawah close.</h2><h3>Install on iPhone</h3><p>Open this address in Safari. Tap <strong>Share → Add to Home Screen → Add</strong>, then open the Tilawah icon. Let the first download finish before going offline.</p>${config.edition==='private'?'':'<h3>Install on Android</h3><p>Open in Chrome. Tap the browser menu → <strong>Add to Home screen</strong> or <strong>Install app</strong>, then confirm.</p>'}<button id="persist" class="secondary">${icon('device-mobile')}Protect offline storage</button><p class="muted">Normal locking, closing and restarting preserve saved data. Clearing website data removes the phone copy; signed-in users can restore synced progress.</p></section><details class="panel"><summary>About Tilawah & content credits</summary><p>Tilawah · تلاوة — Your daily connection with the Quran.</p><p>Free and open source, shared in the spirit of sadaqah jariyah. No ads, tracking, subscriptions or social feeds. Your notes remain private to your configured account.</p><p>Arabic text from <a href="https://tanzil.net">Tanzil</a>, unchanged. Translation by <a href="https://www.clearquran.com">Talal Itani, ClearQuran.com</a>, unchanged. Dataset compiled by <a href="https://github.com/risan/quran-json">Risan Bagja</a>. Amiri Quran font by Khaled Hosny.</p><p><a href="${base}data/LICENSE.txt">Full content licences</a>. App code: MIT. No affiliation with Quranly.</p></details></section>`;
 }
-function go(next){view=next;render();if(next!=='quran')window.scrollTo(0,0);}
+function go(next){if(next==='azkar')azkarSet=null;view=next;render();if(next!=='quran')window.scrollTo(0,0);}
 function bind(){
  document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>go(el.dataset.view));
  document.querySelectorAll('a[href="#today"]').forEach(el=>el.onclick=e=>{e.preventDefault();go('today');});
@@ -96,6 +124,10 @@ function bind(){
  $('#surah-search')?.addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#pick-surahs [data-find]').forEach(el=>el.hidden=!el.dataset.find.includes(q));});
  document.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{document.querySelectorAll('[data-pick]').forEach(t=>{const on=t===el;t.classList.toggle('active',on);t.setAttribute('aria-selected',String(on));$('#pick-'+t.dataset.pick).hidden=!on;});});
  document.querySelectorAll('[data-surah]').forEach(el=>el.onclick=()=>jump(Number(el.dataset.surah),1));
+ document.querySelectorAll('[data-azkar]').forEach(el=>el.onclick=()=>openAzkar(el.dataset.azkar));
+ $('[data-azkar-list]')?.addEventListener('click',()=>openAzkar(null));
+ document.querySelectorAll('[data-dhikr]').forEach(li=>li.onclick=()=>tapDhikr(li));
+ $('#azkar-reset')?.addEventListener('click',()=>{delete azkarCounts()[azkarSet];void saveAzkar();render();window.scrollTo(0,0);});
  document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>jump(...el.dataset.open.split(':').map(Number)));
  document.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{savedTab=el.dataset.tab;render();});
  $('#daily-goal')?.addEventListener('change',e=>{const n=Number(e.target.value);if(!Number.isInteger(n)||n<1||n>500){toast('Choose a daily goal from 1 to 500 ayahs.');e.target.value=settings().goal;return;}void save('settings','settings',{...settings(),previousGoal:goal(),goal:n,goalEffective:shiftDay(today(),1)});});
