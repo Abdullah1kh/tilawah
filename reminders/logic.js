@@ -1,5 +1,6 @@
 import {Coordinates,CalculationMethod,PrayerTimes,Madhab} from 'adhan';
 import {dayKey,shiftDay} from '../src/core.js';
+import {hijri,specialDays} from '../src/islamic.js';
 import {sendPush} from './push.js';
 
 const AFTER_ADHAN=20*60000,WINDOW=10*60000;
@@ -34,6 +35,15 @@ export function dueEvents(owner,now){
  const today=dayKey(new Date(now),owner.timezone);
  return [shiftDay(today,-1),today].flatMap(day=>eventsFor(day,owner)).filter(e=>e.at<=now&&now-e.at<WINDOW);
 }
+// On the eve of a sunnah fast the Isha reminder mentions it, so there is time to plan suhoor.
+export function messageFor(e,owner){
+ if(e.name!=='isha')return MESSAGES[e.name];
+ try{
+  const fast=specialDays(hijri(shiftDay(e.day,1),owner.hijriOffset||0)).find(s=>s.fast);
+  if(fast)return {title:`Tomorrow: ${fast.title}`,body:`${fast.text} Also, your after-salah dhikr.`,azkar:'isha'};
+ }catch{}
+ return MESSAGES[e.name];
+}
 export function validOwner(o){
  try{
   const url=new URL(o.subscription.endpoint);new Intl.DateTimeFormat('en',{timeZone:o.timezone});
@@ -50,7 +60,7 @@ export async function deliver(env,now=Date.now()){
   const key=`sent:${e.day}:${e.name}`;
   if(await env.REMINDERS.get(key))continue;
   await env.REMINDERS.put(key,'1');
-  const res=await sendPush(owner.subscription,MESSAGES[e.name],vapid(env));
+  const res=await sendPush(owner.subscription,messageFor(e,owner),vapid(env));
   if(res.status===404||res.status===410){console.log('Push subscription expired; unpaired',e.name,res.status);await env.REMINDERS.delete('owner');return;}
   console.log('Reminder',e.name,res.ok?'sent':'failed',res.status);
  }
@@ -65,7 +75,10 @@ const LIBRARY_KEY=/^[A-Z2-7]{24}$/;
 async function library(path,body,env,json){
  if(!LIBRARY_KEY.test(body.key||''))return json({error:'Invalid link code'},400);
  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body.key)));
- const id='library:'+[...digest].map(b=>b.toString(16).padStart(2,'0')).join('');
+ const hex=[...digest].map(b=>b.toString(16).padStart(2,'0')).join(''),id='library:'+hex;
+ // Daily cloud backup: one compressed copy per link code, replaced each time.
+ if(path==='/backup/get')return json(await env.REMINDERS.get('backup:'+hex,'json')||{at:0,data:null});
+ if(path==='/backup/put'){if(typeof body.data!=='string'||body.data.length>1800000||!/^[A-Za-z0-9+/=]+$/.test(body.data)||!Number.isFinite(body.at))return json({error:'Invalid backup'},400);await env.REMINDERS.put('backup:'+hex,JSON.stringify({at:body.at,data:body.data}));return json({ok:true});}
  if(path==='/library/get'){const doc=await env.REMINDERS.get(id,'json');return json(doc||{updatedAt:0,library:null});}
  if(path==='/library/put'){
   const text=JSON.stringify(body.library??null);
@@ -86,12 +99,12 @@ export async function handle(request,env){
  if(request.method!=='POST')return json({error:'Not found'},404);
  let body;try{body=await request.json();}catch{return json({error:'Invalid JSON'},400);}
  const path=new URL(request.url).pathname;
- if(path.startsWith('/library/'))return library(path,body,env,json);
+ if(path.startsWith('/library/')||path.startsWith('/backup/'))return library(path,body,env,json);
  const current=await env.REMINDERS.get('owner','json');
  if(path==='/status')return json({paired:!!current&&!!body.id&&current.id===body.id});
  if(current&&current.id!==body.id)return json({error:'Reminders are already paired with another phone.'},403);
  if(path==='/subscribe'){
-  const owner={id:current?.id||crypto.randomUUID(),subscription:body.subscription,lat:Math.round(body.lat*100)/100,lng:Math.round(body.lng*100)/100,timezone:body.timezone,bedtime:body.bedtime};
+  const owner={id:current?.id||crypto.randomUUID(),subscription:body.subscription,lat:Math.round(body.lat*100)/100,lng:Math.round(body.lng*100)/100,timezone:body.timezone,bedtime:body.bedtime,hijriOffset:Number.isInteger(body.hijriOffset)&&Math.abs(body.hijriOffset)<=2?body.hijriOffset:0};
   if(!validOwner(owner))return json({error:'Invalid reminder settings'},400);
   await env.REMINDERS.put('owner',JSON.stringify(owner));console.log(current?'Reminders updated':'Phone paired');
   return json({id:owner.id});

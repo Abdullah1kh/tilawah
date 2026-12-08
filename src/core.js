@@ -18,14 +18,24 @@ export function summarize(records, today) {
     const d = days[e.day] ||= {count:0,goal:e.goal,letters:0};
     d.count++; d.letters+=e.letters;
   }
-  const completed = Object.keys(days).filter(d=>days[d].count>=days[d].goal).sort();
-  let best=0,run=0,last=null;
-  for (const day of completed) {run=last&&shiftDay(last,1)===day?run+1:1;best=Math.max(best,run);last=day;}
-  const done = new Set(completed);
-  let cursor=done.has(today)?today:shiftDay(today,-1),streak=0;
-  while(done.has(cursor)){streak++;cursor=shiftDay(cursor,-1);}
-  return {days,streak,best,total:events.length,hasanat:events.reduce((sum,e)=>sum+e.data.letters*10,0)};
+  const {streak,best,graces}=streaks(new Set(Object.keys(days).filter(d=>days[d].count>=days[d].goal)),today);
+ return {days,streak,best,graces,total:events.length,hasanat:events.reduce((sum,e)=>sum+e.data.letters*10,0)};
 }
+// Streaks forgive one missed day in any 7 days, so a single slip does not reset a long run.
+export function streaks(done,today){
+ const days=[...done].sort();
+ if(!days.length)return {streak:0,best:0,graces:[]};
+ let run=0,best=0,lastGrace=null,graces=[];
+ for(let d=days[0];d<=today;d=shiftDay(d,1)){
+  if(done.has(d)){run++;best=Math.max(best,run);continue;}
+  if(d===today)break;
+  const next=shiftDay(d,1),recovers=done.has(next)||next===today,free=!lastGrace||shiftDay(lastGrace,7)<=d;
+  if(run&&recovers&&free){lastGrace=d;graces.push(d);continue;}
+  run=0;
+ }
+ return {streak:run,best,graces};
+}
+
 export function mergeRecords(local,remote) {
   const map = new Map(local.map(r=>[r.id,r]));
   for (const r of remote) {

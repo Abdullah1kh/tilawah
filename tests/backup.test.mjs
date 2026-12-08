@@ -27,3 +27,10 @@ test('restoring merges: newer data on this device is kept, missing data comes ba
  assert.ok(all.some(r=>r.id==='event:d:1:1'));
  store.close();
 });
+test('cloud copies compress and come back unchanged',async()=>{
+ const {pack,unpack}=await import('../src/backup.js');
+ const text=makeBackup(Array.from({length:3000},(_,i)=>({id:`event:2026-12-09:2:${i}`,kind:'event',data:{verse:`2:${i}`,day:'2026-12-09',goal:5,letters:40},updatedAt:i})));
+ const packed=await pack(text);
+ assert.ok(packed.length<text.length/5,`${packed.length} vs ${text.length}`);
+ assert.equal(await unpack(packed),text);
+});

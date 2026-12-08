@@ -14,7 +14,8 @@ test('deduplicates events and keeps current streak through yesterday',()=>{
  const a=event('a','2026-10-28'),b=event('b','2026-10-28'),c=event('c','2026-10-29'),d=event('d','2026-10-29');
  const s=summarize([a,a,b,c,d], '2026-10-30');
  assert.equal(s.total,4);assert.equal(s.streak,2);assert.equal(s.hasanat,280);
- assert.equal(summarize([a,b,c,d],'2026-10-31').streak,0);
+ assert.equal(summarize([a,b,c,d],'2026-10-31').streak,2,'one missed day is forgiven while today can still be read');
+ assert.equal(summarize([a,b,c,d],'2026-11-01').streak,0,'two missed days break it');
 });
 test('goal stored in events preserves historical completion',()=>{
  const s=summarize([event('a','2026-10-29',1)],'2026-10-30');

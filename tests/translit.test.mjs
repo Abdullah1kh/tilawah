@@ -15,6 +15,8 @@ test('common dhikr read the way they are taught',()=>{
   'رَحْمَةً':'raḥmatan',
   'وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ':'wahuwa ʿalā kulli shayʾin qadīrun',
   '.الْحَمْدُ للَّهِ الَّذِي':'. al-ḥamdu lillāhi al-ladhī',
+  'وَابْتَلَّتِ':'wabtallati',
+  'قَالَ':'qāla',
  };
  for(const [ar,en] of Object.entries(cases))assert.equal(transliterate(ar),en,ar);
 });

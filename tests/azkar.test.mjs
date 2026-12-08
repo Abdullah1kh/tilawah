@@ -5,7 +5,7 @@ import {countDhikr,doneCount,defaultLibrary,resolve,migrateHidden,upsertItem,add
 const builtin=JSON.parse(readFileSync(new URL('../src/azkar.json',import.meta.url)));
 
 test('built-in library has every collection, each item with text and a repeat target',()=>{
- assert.deepEqual(builtin.collections.map(c=>c.id),['morning','evening','fajr','dhuhr','asr','maghrib','isha','sleep','tahajjud','waking','everyday','distress','praise','quranic','bukhari-muslim','salah-duas','istikhara','protection','illness','weather','fasting','travel','people','family']);
+ assert.deepEqual(builtin.collections.map(c=>c.id),['morning','evening','fajr','dhuhr','asr','maghrib','isha','sleep','tahajjud','waking','everyday','distress','praise','quranic','bukhari-muslim','salah-duas','istikhara','protection','illness','weather','fasting','travel','people','family','ramadan']);
  for(const c of builtin.collections)for(const id of c.items){const i=builtin.items[id];assert.ok(i.arabic,id);assert.ok(Number.isInteger(i.repeat)&&i.repeat>=1);}
  assert.match(builtin.items['q2:201'].english,/Our Lord, give us goodness/);
 });

@@ -24,6 +24,8 @@ function word(w){
    const sun=lam&&!lm.length&&SUN.has(ch[after])&&am.includes(SHADDA);
    if(sun){if(!out)wasl=true;out+=(out?'':'a')+C[ch[after]]+'-';i=after;single=true;continue;}
    if(lam&&(!lm.length||lm.includes(SUKUN))&&after<ch.length){if(!out)wasl=true;out+=(out?'':'a')+'l-';i=after;prev='';continue;}
+   // A joining alif before a consonant with sukun is silent mid-phrase (وَابْتَلَّتْ → wabtallat), not a long ā.
+   if(C[ch[next]]&&marksAt(next+1).includes(SUKUN)){if(!out)out+='i';i=next;continue;}
    if(prev==='a'){out=out.replace(/a$/,'ā');prev='ā';i=next;continue;}
    if(!out)out+='i';
    i=next;continue;
