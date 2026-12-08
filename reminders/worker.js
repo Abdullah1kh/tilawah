@@ -52,8 +52,8 @@ export async function deliver(env,now=Date.now()){
   if(await env.REMINDERS.get(key))continue;
   await env.REMINDERS.put(key,'1',{expirationTtl:172800});
   const res=await sendPush(owner.subscription,MESSAGES[e.name],vapid(env));
-  if(res.status===404||res.status===410){await env.REMINDERS.delete('owner');return;}
-  if(!res.ok)console.error('Push failed',e.name,res.status);
+  if(res.status===404||res.status===410){console.log('Push subscription expired; unpaired',e.name,res.status);await env.REMINDERS.delete('owner');return;}
+  console.log('Reminder',e.name,res.ok?'sent':'failed',res.status);
  }
 }
 
@@ -74,11 +74,11 @@ export async function handle(request,env){
  if(path==='/subscribe'){
   const owner={id:current?.id||crypto.randomUUID(),subscription:body.subscription,lat:Math.round(body.lat*100)/100,lng:Math.round(body.lng*100)/100,timezone:body.timezone,bedtime:body.bedtime};
   if(!validOwner(owner))return json({error:'Invalid reminder settings'},400);
-  await env.REMINDERS.put('owner',JSON.stringify(owner));
+  await env.REMINDERS.put('owner',JSON.stringify(owner));console.log(current?'Reminders updated':'Phone paired');
   return json({id:owner.id});
  }
  if(!current)return json({error:'Not paired'},404);
- if(path==='/unsubscribe'){await env.REMINDERS.delete('owner');return json({ok:true});}
+ if(path==='/unsubscribe'){console.log('Turned off from the app');await env.REMINDERS.delete('owner');return json({ok:true});}
  if(path==='/test'){const res=await sendPush(current.subscription,{title:'Tilawah reminders are on',body:'You will hear from Tilawah after each salah and at bedtime.',azkar:'salah'},vapid(env));return json({ok:res.ok,status:res.status},res.ok?200:502);}
  return json({error:'Not found'},404);
 }
