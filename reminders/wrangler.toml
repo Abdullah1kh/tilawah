@@ -1,0 +1,8 @@
+name = "tilawah-reminders"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+[triggers]
+crons = ["*/5 * * * *"]
+# Store FIREBASE_PROJECT_ID, OWNER_UID, GOOGLE_CLIENT_EMAIL and GOOGLE_PRIVATE_KEY
+# with `wrangler secret put`. Never commit a service-account key or .dev.vars.

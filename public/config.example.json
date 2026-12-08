@@ -1,0 +1,12 @@
+{
+  "firebase": {
+    "apiKey": "",
+    "authDomain": "",
+    "projectId": "",
+    "appId": "",
+    "messagingSenderId": ""
+  },
+  "ownerUid": "",
+  "vapidPublicKey": "",
+  "edition": "public"
+}

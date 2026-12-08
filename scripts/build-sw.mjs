@@ -1,0 +1,22 @@
+import {readdir,readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const base=process.env.BASE_PATH||'/';
+if(!/^\/[a-zA-Z0-9_/-]*$/.test(base)||!base.endsWith('/'))throw new Error('BASE_PATH must be a slash-delimited URL path');
+const names=await readdir('dist',{recursive:true}),assets=[];
+for(const name of names){if(!name.includes('.')||name==='sw.js'||name.endsWith('.map'))continue;try{await readFile(`dist/${name}`);assets.push(name);}catch{}}
+const version=createHash('sha256').update((await Promise.all(assets.map(a=>readFile('dist/'+a)))).map(b=>createHash('sha256').update(b).digest('hex')).join('')).digest('hex').slice(0,12);
+const prefix='tilawah-'+base.replaceAll('/','_')+'-';
+await writeFile('dist/sw.js',`const BASE=${JSON.stringify(base)},PREFIX=${JSON.stringify(prefix)},CACHE=PREFIX+'${version}';
+const ASSETS=${JSON.stringify(assets.map(a=>base+a))};
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();for(const client of await self.clients.matchAll())client.postMessage({offlineReady:true});})()));
+self.addEventListener('fetch',event=>{
+ const url=new URL(event.request.url);
+ if(event.request.method!=='GET'||url.origin!==self.location.origin||!url.pathname.startsWith(BASE)||url.pathname.startsWith('/__/'))return;
+ if(url.pathname===BASE+'config.json'){event.respondWith(fetch(event.request).catch(async()=>await caches.match(event.request)||Response.error()));return;}
+ event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).catch(()=>event.request.mode==='navigate'?caches.match(BASE+'index.html'):Response.error())));
+});
+self.addEventListener('push',event=>event.waitUntil(self.registration.showNotification('A quiet moment with the Quran',{body:'Your daily reading is waiting. One ayah is a beginning.',icon:BASE+'icon-192.png',badge:BASE+'icon-192.png',tag:'tilawah-daily',data:{url:BASE}})));
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const list=await self.clients.matchAll({type:'window',includeUncontrolled:true});const existing=list.find(c=>new URL(c.url).origin===self.location.origin&&new URL(c.url).pathname.startsWith(BASE));if(existing)return existing.focus();return self.clients.openWindow(BASE);})());});
+`);
+console.log(`Offline cache ${version}: ${assets.length} bundled assets at ${base}.`);
