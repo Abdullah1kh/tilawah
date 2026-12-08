@@ -8,8 +8,13 @@ export const doneCount=(counts,set)=>set.items.filter(i=>(Number(counts[set.id]?
 
 // The user's library stores built-in items by reference plus any edits, so the synced copy stays small.
 export const defaultLibrary=builtin=>({collections:builtin.collections.map(c=>({id:c.id,title:c.title,group:c.group,note:c.note,items:c.items.map(ref=>({id:ref,ref}))}))});
+// New built-in collections reach existing libraries; ones the user deleted stay deleted.
+export function withNewCollections(builtin,library){
+ const have=new Set([...library.collections.map(c=>c.id),...(library.removed||[])]);
+ return {...library,collections:[...library.collections,...defaultLibrary(builtin).collections.filter(c=>!have.has(c.id))]};
+}
 export function resolve(builtin,library){
- return library.collections.map(c=>({...c,items:c.items.map(i=>{const b=i.ref?builtin.items[i.ref]:null;return {repeat:1,source:'',...b,...i,custom:!b};}).filter(i=>i.arabic||i.english)}));
+ return withNewCollections(builtin,library).collections.map(c=>({...c,items:c.items.map(i=>{const b=i.ref?builtin.items[i.ref]:null;return {repeat:1,source:'',...b,...i,custom:!b};}).filter(i=>i.arabic||i.english)}));
 }
 // Earlier versions hid dhikr by numeric Hisn al-Muslim id per set; 'salah' covered every prayer.
 export function migrateHidden(library,hidden={}){
