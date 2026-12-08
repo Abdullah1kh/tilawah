@@ -36,3 +36,14 @@ export function mergeRecords(local,remote) {
 }
 export function ackRecord(record,version) {return record.updatedAt===version?{...record,dirty:false}:record;}
 export function escapeHtml(value) {return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const lettersOf=w=>[...w.normalize('NFC')].filter(c=>/\p{Letter}/u.test(c)).join('');
+// Tanzil prefixes ayah 1 of every surah except 1 and 9 with the Bismillah, which is not part of that ayah.
+// Matched by letters because surahs 95 and 97 write it with an extra shadda.
+export function splitBismillah(quran){
+ const key=quran.surahs[0].verses[0].arabic.split(' ').map(lettersOf).join(' ');
+ for(const s of quran.surahs.slice(1)){
+  const v=s.verses[0],words=v.arabic.split(' ');
+  if(words.length>4&&words.slice(0,4).map(lettersOf).join(' ')===key){s.bismillah=words.slice(0,4).join(' ');v.arabic=words.slice(4).join(' ');}
+ }
+ return quran;
+}

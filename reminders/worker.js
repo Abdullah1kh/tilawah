@@ -5,12 +5,12 @@ import {sendPush} from './push.js';
 const AFTER_ADHAN=20*60000,WINDOW=10*60000;
 const PUSH_HOSTS=/^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
 const MESSAGES={
- fajr:{title:'After Fajr',body:'Your after-salah azkar, then the morning azkar.',azkar:'salah'},
- dhuhr:{title:'After Dhuhr',body:'A minute for your after-salah azkar.',azkar:'salah'},
- asr:{title:'After Asr',body:'Your after-salah azkar, then the evening azkar.',azkar:'salah'},
- maghrib:{title:'After Maghrib',body:'A minute for your after-salah azkar.',azkar:'salah'},
- isha:{title:'After Isha',body:'A minute for your after-salah azkar.',azkar:'salah'},
- bedtime:{title:'Before sleep',body:'End the day with your before-sleep azkar.',azkar:'sleep'},
+ fajr:{title:'After Fajr',body:'Your after-salah dhikr, then the morning dhikr.',azkar:'salah'},
+ dhuhr:{title:'After Dhuhr',body:'A minute for your after-salah dhikr.',azkar:'salah'},
+ asr:{title:'After Asr',body:'Your after-salah dhikr, then the evening dhikr.',azkar:'salah'},
+ maghrib:{title:'After Maghrib',body:'A minute for your after-salah dhikr.',azkar:'salah'},
+ isha:{title:'After Isha',body:'A minute for your after-salah dhikr.',azkar:'salah'},
+ bedtime:{title:'Before sleep',body:'End the day with your before-sleep dhikr.',azkar:'sleep'},
 };
 
 // Instant at which the wall clock in `timezone` shows `day` `time` (two passes settle DST edges).

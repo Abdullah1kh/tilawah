@@ -17,3 +17,11 @@ test('counter stops at the repeat target and marks the dhikr done',()=>{
  assert.equal(counts.salah[1],3);assert.equal(doneCount(counts,set),1);
  countDhikr(counts,'salah',set.items[1]);assert.equal(doneCount(counts,set),2);
 });
+test('switched-off dhikr leave the list and the progress count',async()=>{
+ const {shownSet}=await import('../src/azkar.js');
+ const set={id:'sleep',items:[{id:1,repeat:1},{id:2,repeat:3}]};
+ const mine=shownSet(set,{sleep:[2],morning:[1]});
+ assert.deepEqual(mine.items.map(i=>i.id),[1]);
+ const counts={sleep:{1:1}};assert.equal(doneCount(counts,mine),1);
+ assert.equal(shownSet(set,{}).items.length,2);
+});

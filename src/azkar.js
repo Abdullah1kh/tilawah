@@ -12,3 +12,5 @@ export function countDhikr(counts,setId,item){
  return set[item.id];
 }
 export const doneCount=(counts,set)=>set.items.filter(i=>(Number(counts[set.id]?.[i.id])||0)>=i.repeat).length;
+// The user's own list: a set minus the dhikr they switched off.
+export const shownSet=(set,hidden)=>({...set,items:set.items.filter(i=>!(hidden[set.id]||[]).includes(i.id))});
