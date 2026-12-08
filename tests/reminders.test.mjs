@@ -38,3 +38,16 @@ test('only the paired phone can change reminders',async()=>{
  assert.equal((await call('/unsubscribe',{id})).status,200);
  assert.equal(kv.has('owner'),false);
 });
+
+test('library sync: a link code reads and replaces its own document; older copies cannot overwrite newer',async()=>{
+ const kv=new Map(),env={ALLOWED_ORIGINS:'https://abdullah1kh.github.io',REMINDERS:{get:async(k,t)=>kv.has(k)?(t==='json'?JSON.parse(kv.get(k)):kv.get(k)):null,put:async(k,v)=>kv.set(k,v),delete:async k=>kv.delete(k)}};
+ const call=(path,body)=>handle(new Request('https://w.dev'+path,{method:'POST',headers:{Origin:'https://abdullah1kh.github.io'},body:JSON.stringify(body)}),env);
+ const key='ABCDEFGHIJKLMNOPQRSTUVWX',library={collections:[{id:'x',items:[]}]};
+ assert.equal((await call('/library/get',{key:'short'})).status,400);
+ assert.deepEqual(await (await call('/library/get',{key})).json(),{updatedAt:0,library:null});
+ assert.equal((await call('/library/put',{key,updatedAt:5,library})).status,200);
+ assert.equal((await call('/library/put',{key,updatedAt:3,library:{collections:[]}})).status,409);
+ assert.deepEqual((await (await call('/library/get',{key})).json()).library,library);
+ assert.equal((await call('/library/put',{key,updatedAt:9,library:{nope:1}})).status,400);
+ assert.equal((await (await call('/status',{id:'x'})).json()).paired,false);
+});

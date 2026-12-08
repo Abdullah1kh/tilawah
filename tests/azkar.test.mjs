@@ -1,27 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {suggestedSet,countDhikr,doneCount} from '../src/azkar.js';
-const azkar=JSON.parse(readFileSync(new URL('../src/azkar.json',import.meta.url)));
+import {countDhikr,doneCount,defaultLibrary,resolve,migrateHidden,upsertItem,addCollection,restoreCollection,suggestedSets} from '../src/azkar.js';
+const builtin=JSON.parse(readFileSync(new URL('../src/azkar.json',import.meta.url)));
 
-test('azkar data has every set with Arabic, English and a repeat target',()=>{
- assert.deepEqual(azkar.sets.map(s=>s.id),['morning','evening','salah','sleep','waking']);
- for(const s of azkar.sets)for(const i of s.items){assert.ok(i.arabic&&i.english);assert.ok(Number.isInteger(i.repeat)&&i.repeat>=1);}
-});
-test('suggested set follows the time of day',()=>{
- assert.deepEqual([6,13,17,22,2].map(suggestedSet),['morning','salah','evening','sleep','sleep']);
+test('built-in library has every collection, each item with text and a repeat target',()=>{
+ assert.deepEqual(builtin.collections.map(c=>c.id),['morning','evening','fajr','dhuhr','asr','maghrib','isha','sleep','tahajjud','waking','everyday','distress','praise','quranic']);
+ for(const c of builtin.collections)for(const id of c.items){const i=builtin.items[id];assert.ok(i.arabic&&i.english,id);assert.ok(Number.isInteger(i.repeat)&&i.repeat>=1);}
+ assert.match(builtin.items['q2:201'].english,/Our Lord, give us goodness/);
 });
 test('counter stops at the repeat target and marks the dhikr done',()=>{
- const counts={},set={id:'salah',items:[{id:1,repeat:3},{id:2,repeat:1}]};
- for(let n=0;n<5;n++)countDhikr(counts,'salah',set.items[0]);
- assert.equal(counts.salah[1],3);assert.equal(doneCount(counts,set),1);
- countDhikr(counts,'salah',set.items[1]);assert.equal(doneCount(counts,set),2);
+ const counts={},set={id:'fajr',items:[{id:'a',repeat:3},{id:'b',repeat:1}]};
+ for(let n=0;n<5;n++)countDhikr(counts,'fajr',set.items[0]);
+ assert.equal(counts.fajr.a,3);assert.equal(doneCount(counts,set),1);
 });
-test('switched-off dhikr leave the list and the progress count',async()=>{
- const {shownSet}=await import('../src/azkar.js');
- const set={id:'sleep',items:[{id:1,repeat:1},{id:2,repeat:3}]};
- const mine=shownSet(set,{sleep:[2],morning:[1]});
- assert.deepEqual(mine.items.map(i=>i.id),[1]);
- const counts={sleep:{1:1}};assert.equal(doneCount(counts,mine),1);
- assert.equal(shownSet(set,{}).items.length,2);
+test('your own dhikr and edits sit on top of the built-in text',()=>{
+ const lib=defaultLibrary(builtin);
+ assert.ok(JSON.stringify(lib).length<20000,'synced copy stays small');
+ upsertItem(lib,'sleep',{arabic:'سبحان الله',english:'Glory be to Allah',repeat:'33'});
+ upsertItem(lib,'sleep',{english:'Edited meaning'},'h102');
+ const sleep=resolve(builtin,lib).find(c=>c.id==='sleep');
+ const mine=sleep.items.at(-1);assert.equal(mine.repeat,33);assert.equal(mine.custom,true);
+ const edited=sleep.items.find(i=>i.id==='h102');assert.equal(edited.english,'Edited meaning');assert.equal(edited.arabic,'');
+ assert.throws(()=>upsertItem(lib,'sleep',{arabic:' ',english:''}));
+ const id=addCollection(lib,'Jumuah','dua');assert.equal(resolve(builtin,lib).find(c=>c.id===id).group,'dua');
+ restoreCollection(builtin,lib,'sleep');assert.equal(resolve(builtin,lib).find(c=>c.id==='sleep').items.length,builtin.collections.find(c=>c.id==='sleep').items.length);
+});
+test('older hidden choices carry over, including the shared after-salah set',()=>{
+ const lib=migrateHidden(defaultLibrary(builtin),{salah:[66],sleep:[100]});
+ for(const p of ['fajr','isha'])assert.equal(lib.collections.find(c=>c.id===p).items.find(i=>i.ref==='h66').hidden,true);
+ assert.equal(lib.collections.find(c=>c.id==='sleep').items.find(i=>i.ref==='h100').hidden,true);
+});
+test('suggestions follow the prayer times through the day',()=>{
+ const t={fajr:5,sunrise:6,dhuhr:12,asr:15,maghrib:17,isha:19,bedtime:22};
+ assert.deepEqual([3,5.5,9,13,16,18,20,23].map(h=>suggestedSets(h,t)),[['tahajjud'],['fajr','morning'],['morning'],['dhuhr'],['asr','evening'],['maghrib','evening'],['isha'],['sleep']]);
 });

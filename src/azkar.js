@@ -1,10 +1,3 @@
-// shortcut: picks the set by clock hour, not real prayer times; switch to prayer times once reminders know the user's city.
-export function suggestedSet(hour){
- if(hour>=4&&hour<12)return 'morning';
- if(hour>=15&&hour<21)return 'evening';
- if(hour>=21||hour<4)return 'sleep';
- return 'salah';
-}
 // Adds one recitation to a day's counts, never past the dhikr's repeat target.
 export function countDhikr(counts,setId,item){
  const set=counts[setId]||={};
@@ -12,5 +5,49 @@ export function countDhikr(counts,setId,item){
  return set[item.id];
 }
 export const doneCount=(counts,set)=>set.items.filter(i=>(Number(counts[set.id]?.[i.id])||0)>=i.repeat).length;
-// The user's own list: a set minus the dhikr they switched off.
-export const shownSet=(set,hidden)=>({...set,items:set.items.filter(i=>!(hidden[set.id]||[]).includes(i.id))});
+
+// The user's library stores built-in items by reference plus any edits, so the synced copy stays small.
+export const defaultLibrary=builtin=>({collections:builtin.collections.map(c=>({id:c.id,title:c.title,group:c.group,note:c.note,items:c.items.map(ref=>({id:ref,ref}))}))});
+export function resolve(builtin,library){
+ return library.collections.map(c=>({...c,items:c.items.map(i=>{const b=i.ref?builtin.items[i.ref]:null;return {repeat:1,source:'',...b,...i,custom:!b};}).filter(i=>i.arabic||i.english)}));
+}
+// Earlier versions hid dhikr by numeric Hisn al-Muslim id per set; 'salah' covered every prayer.
+export function migrateHidden(library,hidden={}){
+ const map={salah:['fajr','dhuhr','asr','maghrib','isha']};
+ for(const [set,ids] of Object.entries(hidden))for(const target of map[set]||[set]){
+  const c=library.collections.find(x=>x.id===target);
+  for(const item of c?.items||[])if(ids.includes(Number(item.ref?.slice(1))))item.hidden=true;
+ }
+ return library;
+}
+const uid=()=>'c'+crypto.getRandomValues(new Uint32Array(2)).join('').slice(0,12);
+export function upsertItem(library,colId,fields,itemId){
+ const c=library.collections.find(x=>x.id===colId);
+ const clean={arabic:String(fields.arabic||'').trim().slice(0,5000),english:String(fields.english||'').trim().slice(0,5000),repeat:Math.min(1000,Math.max(1,Math.round(Number(fields.repeat)||1))),source:String(fields.source||'').trim().slice(0,200)};
+ if(!clean.arabic&&!clean.english)throw new Error('Add the Arabic text or a translation.');
+ const existing=c.items.find(i=>i.id===itemId);
+ if(existing)Object.assign(existing,clean);else c.items.push({id:uid(),...clean});
+ return library;
+}
+export function addCollection(library,title,group){
+ const id=uid();library.collections.push({id,title:String(title).trim().slice(0,80)||'My collection',group:group==='dua'?'dua':'dhikr',note:'',items:[]});
+ return id;
+}
+// Built-in collection back to its original contents; edits and additions in it are discarded.
+export function restoreCollection(builtin,library,colId){
+ const fresh=defaultLibrary(builtin).collections.find(c=>c.id===colId),i=library.collections.findIndex(c=>c.id===colId);
+ if(fresh&&i>=0)library.collections[i]=fresh;
+ return library;
+}
+
+// Which collections fit right now, given today's prayer times (ms) and bedtime (ms).
+export function suggestedSets(now,t){
+ if(now<t.fajr)return ['tahajjud'];
+ if(now<t.sunrise)return ['fajr','morning'];
+ if(now<t.dhuhr)return ['morning'];
+ if(now<t.asr)return ['dhuhr'];
+ if(now<t.maghrib)return ['asr','evening'];
+ if(now<t.isha)return ['maghrib','evening'];
+ if(now<t.bedtime)return ['isha'];
+ return ['sleep'];
+}

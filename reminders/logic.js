@@ -60,6 +60,23 @@ function cors(request,env){
  const origin=request.headers.get('Origin');
  return (env.ALLOWED_ORIGINS||'').split(',').includes(origin)?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type',Vary:'Origin'}:null;
 }
+// Dhikr library sync: anyone holding the link code can read and replace that one document; the code is 120 random bits.
+const LIBRARY_KEY=/^[A-Z2-7]{24}$/;
+async function library(path,body,env,json){
+ if(!LIBRARY_KEY.test(body.key||''))return json({error:'Invalid link code'},400);
+ const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body.key)));
+ const id='library:'+[...digest].map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(path==='/library/get'){const doc=await env.REMINDERS.get(id,'json');return json(doc||{updatedAt:0,library:null});}
+ if(path==='/library/put'){
+  const text=JSON.stringify(body.library??null);
+  if(!Array.isArray(body.library?.collections)||text.length>200000||!Number.isFinite(body.updatedAt))return json({error:'Invalid library'},400);
+  const old=await env.REMINDERS.get(id,'json');
+  if(old&&old.updatedAt>body.updatedAt)return json(old,409);
+  await env.REMINDERS.put(id,JSON.stringify({updatedAt:body.updatedAt,library:body.library}));
+  return json({ok:true});
+ }
+ return json({error:'Not found'},404);
+}
 // One owner per deployment: the first phone to subscribe pairs and gets a random id; only that id can change or test it.
 export async function handle(request,env){
  const headers=cors(request,env);
@@ -68,7 +85,10 @@ export async function handle(request,env){
  const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{...headers,'Content-Type':'application/json'}});
  if(request.method!=='POST')return json({error:'Not found'},404);
  let body;try{body=await request.json();}catch{return json({error:'Invalid JSON'},400);}
- const path=new URL(request.url).pathname,current=await env.REMINDERS.get('owner','json');
+ const path=new URL(request.url).pathname;
+ if(path.startsWith('/library/'))return library(path,body,env,json);
+ const current=await env.REMINDERS.get('owner','json');
+ if(path==='/status')return json({paired:!!current&&!!body.id&&current.id===body.id});
  if(current&&current.id!==body.id)return json({error:'Reminders are already paired with another phone.'},403);
  if(path==='/subscribe'){
   const owner={id:current?.id||crypto.randomUUID(),subscription:body.subscription,lat:Math.round(body.lat*100)/100,lng:Math.round(body.lng*100)/100,timezone:body.timezone,bedtime:body.bedtime};
