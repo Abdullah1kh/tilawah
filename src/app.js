@@ -1,16 +1,18 @@
 import './style.css';
 import '@phosphor-icons/web/regular';
-import '@phosphor-icons/web/fill';
 import {createStore} from './store.js';
 import {dayKey,shiftDay,summarize,splitBismillah,escapeHtml as esc} from './core.js';
 import {validRecord} from './validation.js';
 import {sessionEvents} from './session.js';
 import juzStarts from './juz.json';
 import azkar from './azkar.json';
+import {tabIcons} from './tab-icons.js';
 import {suggestedSet,countDhikr,doneCount,shownSet} from './azkar.js';
 
 const base=import.meta.env.BASE_URL;
 const $=s=>document.querySelector(s), icon=(name)=>`<i class="ph ph-${name}" aria-hidden="true"></i>`;
+// Glyph coordinates are y-up from the font baseline (ascent 960), hence the flip.
+const tabIcon=(name,active)=>`<svg class="tab-icon" viewBox="0 0 1024 1024" aria-hidden="true"><path transform="matrix(1 0 0 -1 0 960)" d="${tabIcons[name][active?'fill':'regular']}"/></svg>`;
 let store,quran,records=[],config={},cloud,view='today',savedTab='bookmarks',status={message:'Saved on this device'},busy=false,noticeTimer,syncTimer,scrollTimer,reached=0,azkarSet=null,azkarDay=null,choosing=null;
 const defaults={goal:5,previousGoal:5,goalEffective:'0000-01-01',timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,theme:'light',fontSize:36};
 const record=id=>records.find(r=>r.id===id);
@@ -37,9 +39,9 @@ function render(){
  const set=settings();document.documentElement.dataset.theme=set.theme;document.documentElement.style.setProperty('--arabic-size',`${set.fontSize}px`);
  const navigation=[['today','house','Today'],['quran','book-open','Quran'],['azkar','hands-praying','Dhikr'],['saved','bookmark-simple','Saved']];
  const tab=view==='journey'||view==='settings'?'today':view,reading=view==='quran';
- $('#app').innerHTML=`<aside class="sidebar"><a href="#today" class="brand" aria-label="Tilawah home"><img src="${base}icon.svg" alt=""/><span>Tilawah<small>YOUR DAILY CONNECTION</small></span></a><nav aria-label="Main navigation">${navigation.map(([id,i,label])=>`<button data-view="${id}" class="nav-item ${tab===id?'active':''}" ${tab===id?'aria-current="page"':''}>${tab===id?`<i class="ph-fill ph-${i}" aria-hidden="true"></i>`:icon(i)}<span>${label}</span></button>`).join('')}</nav><div class="sidebar-footer"><button data-view="settings" class="nav-item ${view==='settings'?'active':''}">${icon('sliders-horizontal')}<span>Settings & help</span></button></div></aside>
+ $('#app').innerHTML=`<aside class="sidebar"><a href="#today" class="brand" aria-label="Tilawah home"><img src="${base}icon.svg" alt=""/><span>Tilawah<small>YOUR DAILY CONNECTION</small></span></a><nav aria-label="Main navigation">${navigation.map(([id,i,label])=>`<button data-view="${id}" class="nav-item ${tab===id?'active':''}" ${tab===id?'aria-current="page"':''}>${tabIcon(i,tab===id)}<span>${label}</span></button>`).join('')}</nav><div class="sidebar-footer"><button data-view="settings" class="nav-item ${view==='settings'?'active':''}">${icon('sliders-horizontal')}<span>Settings & help</span></button></div></aside>
  <div class="workspace">${reading?'':`<header class="topbar"><a href="#today" class="mobile-brand"><img src="${base}icon.svg" alt=""/>Tilawah</a><span class="desktop-kicker"></span><div class="top-actions"><span class="save-dot" aria-hidden="true"></span><span id="sync-status" class="sync-status">${esc(status.message)}</span><button class="icon-button" data-view="settings" aria-label="Settings">${icon('sliders-horizontal')}</button></div></header>`}<main id="main" tabindex="-1">${view==='today'?todayPage():reading?reader():view==='azkar'?azkarPage():view==='journey'?progress():view==='saved'?saved():preferences()}</main>${reading?'':'<footer class="attribution">Arabic: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> · Translation by <a href="https://www.clearquran.com" target="_blank" rel="noopener">Talal Itani, ClearQuran.com</a></footer>'}</div>
- <nav class="mobile-nav" aria-label="Mobile navigation">${navigation.map(([id,i,label])=>`<button data-view="${id}" ${tab===id?'aria-current="page"':''} class="${tab===id?'active':''}">${tab===id?`<i class="ph-fill ph-${i}" aria-hidden="true"></i>`:icon(i)}<span>${label}</span></button>`).join('')}</nav>${picker()}${finishDialog()}<dialog id="note-dialog" aria-labelledby="note-heading"><form method="dialog"><button class="icon-button close-dialog" aria-label="Close note">${icon('x')}</button></form><p class="eyebrow">A MOMENT OF REFLECTION</p><h2 id="note-heading">Your note</h2><p id="note-reference" class="muted"></p><label for="note-text" class="sr-only">Personal note</label><textarea id="note-text" maxlength="10000" placeholder="What does this ayah bring to mind?"></textarea><p id="note-status" class="muted">Notes save automatically on this device.</p></dialog>`;
+ <nav class="mobile-nav" aria-label="Mobile navigation">${navigation.map(([id,i,label])=>`<button data-view="${id}" ${tab===id?'aria-current="page"':''} class="${tab===id?'active':''}">${tabIcon(i,tab===id)}<span>${label}</span></button>`).join('')}</nav>${picker()}${finishDialog()}<dialog id="note-dialog" aria-labelledby="note-heading"><form method="dialog"><button class="icon-button close-dialog" aria-label="Close note">${icon('x')}</button></form><p class="eyebrow">A MOMENT OF REFLECTION</p><h2 id="note-heading">Your note</h2><p id="note-reference" class="muted"></p><label for="note-text" class="sr-only">Personal note</label><textarea id="note-text" maxlength="10000" placeholder="What does this ayah bring to mind?"></textarea><p id="note-status" class="muted">Notes save automatically on this device.</p></dialog>`;
  bind();
  if(reading)enterReader();else observeVerses();
 }

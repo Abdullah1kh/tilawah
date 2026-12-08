@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {localInstant,eventsFor,dueEvents,validOwner,handle} from '../reminders/worker.js';
+import {localInstant,eventsFor,dueEvents,validOwner,handle} from '../reminders/logic.js';
 const owner={lat:31.52,lng:74.36,timezone:'Asia/Karachi',bedtime:'22:30',subscription:{endpoint:'https://web.push.apple.com/abc',keys:{p256dh:'x',auth:'y'}}};
 
 test('local wall-clock time converts to the right instant',()=>{
