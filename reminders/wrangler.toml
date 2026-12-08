@@ -1,8 +1,14 @@
 name = "tilawah-reminders"
 main = "worker.js"
 compatibility_date = "2026-10-01"
-workers_dev = false
+workers_dev = true
 [triggers]
 crons = ["*/5 * * * *"]
-# Store FIREBASE_PROJECT_ID, OWNER_UID, GOOGLE_CLIENT_EMAIL and GOOGLE_PRIVATE_KEY
-# with `wrangler secret put`. Never commit a service-account key or .dev.vars.
+[vars]
+ALLOWED_ORIGINS = "https://abdullah1kh.github.io,http://localhost:5173"
+VAPID_SUBJECT = "https://abdullah1kh.github.io/tilawah/"
+VAPID_PUBLIC_KEY = "BMF_4OjgN9NZxy-B0_l2ICwV82czx8MvsisqVJVrSl6I6paojfLjFsBrOJjlN-qCRXxZQGFbMfpP9jCjsx2QIFM"
+# VAPID_PRIVATE_JWK is a secret (`wrangler secret put`), never committed.
+[[kv_namespaces]]
+binding = "REMINDERS"
+id = "03d40db7cf7e42d2a8a1fcae986fa12b"

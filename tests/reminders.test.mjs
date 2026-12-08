@@ -1,19 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {isDue,dueDay,fields,unfields} from '../reminders/worker.js';
-test('only sends inside a fifteen minute local window',()=>{
- const r={enabled:true,time:'20:00',timezone:'Asia/Karachi',token:'token'};
- assert.equal(isDue(r,new Date('2026-10-30T15:05:00Z')),true);
- assert.equal(isDue(r,new Date('2026-10-30T15:16:00Z')),false);
- assert.equal(isDue({...r,enabled:false},new Date('2026-10-30T15:05:00Z')),false);
-});
-test('Firestore REST codec preserves nested data',()=>{
- const value={enabled:true,n:5,text:'note',data:{token:'hello'}};
- assert.deepEqual(unfields(fields(value)),value);
-});
+import {localInstant,eventsFor,dueEvents,validOwner,handle} from '../reminders/worker.js';
+const owner={lat:31.52,lng:74.36,timezone:'Asia/Karachi',bedtime:'22:30',subscription:{endpoint:'https://web.push.apple.com/abc',keys:{p256dh:'x',auth:'y'}}};
 
-test('late night reminder uses the scheduled day after midnight',()=>{
- const r={enabled:true,time:'23:58',timezone:'Asia/Karachi',token:'token'};
- assert.equal(dueDay(r,new Date('2026-10-30T19:00:00Z')),'2026-10-30');
- assert.equal(isDue(r,new Date('2026-10-30T19:00:00Z')),true);
+test('local wall-clock time converts to the right instant',()=>{
+ assert.equal(new Date(localInstant('2026-12-08','22:30','Asia/Karachi')).toISOString(),'2026-12-08T17:30:00.000Z');
+ assert.equal(new Date(localInstant('2026-07-01','22:30','Europe/London')).toISOString(),'2026-07-01T21:30:00.000Z');
+});
+test('a day has five after-salah reminders in order, then bedtime',()=>{
+ const events=eventsFor('2026-12-08',owner);
+ assert.deepEqual(events.map(e=>e.name),['fajr','dhuhr','asr','maghrib','isha','bedtime']);
+ for(let i=1;i<5;i++)assert.ok(events[i].at>events[i-1].at);
+ const local=e=>new Date(e.at).toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit'});
+ // Lahore in December, Karachi method + Hanafi Asr: Fajr ~05:40, Asr ~15:30, plus 20 minutes.
+ assert.match(local(events[0]),/^0[56]:/);assert.match(local(events[2]),/^15:/);
+});
+test('an event is due for ten minutes after its time, then never again',()=>{
+ const bed=localInstant('2026-12-08','22:30','Asia/Karachi');
+ assert.deepEqual(dueEvents(owner,bed+60000).map(e=>e.name),['bedtime']);
+ assert.equal(dueEvents(owner,bed-60000).length,0);
+ assert.equal(dueEvents(owner,bed+11*60000).length,0);
+});
+test('subscriptions must point at a real push service',()=>{
+ assert.equal(validOwner(owner),true);
+ assert.equal(validOwner({...owner,subscription:{...owner.subscription,endpoint:'https://evil.example/x'}}),false);
+ assert.equal(validOwner({...owner,bedtime:'25:00'}),false);
+});
+test('only the paired phone can change reminders',async()=>{
+ const kv=new Map(),env={ALLOWED_ORIGINS:'https://abdullah1kh.github.io',REMINDERS:{get:async(k,t)=>kv.has(k)?(t==='json'?JSON.parse(kv.get(k)):kv.get(k)):null,put:async(k,v)=>kv.set(k,v),delete:async k=>kv.delete(k)}};
+ const call=(path,body,origin='https://abdullah1kh.github.io')=>handle(new Request('https://w.dev'+path,{method:'POST',headers:{Origin:origin},body:JSON.stringify(body)}),env);
+ const sub={subscription:owner.subscription,lat:31.5204,lng:74.3587,timezone:'Asia/Karachi',bedtime:'22:30'};
+ assert.equal((await call('/subscribe',sub,'https://other.site')).status,403);
+ const {id}=await (await call('/subscribe',sub)).json();
+ assert.equal(JSON.parse(kv.get('owner')).lat,31.52);
+ assert.equal((await call('/subscribe',sub)).status,403);
+ assert.equal((await call('/subscribe',{...sub,id,bedtime:'23:00'})).status,200);
+ assert.equal((await call('/unsubscribe',{id})).status,200);
+ assert.equal(kv.has('owner'),false);
 });

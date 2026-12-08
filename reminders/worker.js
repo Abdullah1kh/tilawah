@@ -1,62 +1,85 @@
+import {Coordinates,CalculationMethod,PrayerTimes,Madhab} from 'adhan';
 import {dayKey,shiftDay} from '../src/core.js';
-export function dueDay(reminder,now){
- if(!reminder.enabled||!reminder.token||!/^\d{2}:\d{2}$/.test(reminder.time))return false;
+import {sendPush} from './push.js';
+
+const AFTER_ADHAN=20*60000,WINDOW=10*60000;
+const PUSH_HOSTS=/^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
+const MESSAGES={
+ fajr:{title:'After Fajr',body:'Your after-salah azkar, then the morning azkar.',azkar:'salah'},
+ dhuhr:{title:'After Dhuhr',body:'A minute for your after-salah azkar.',azkar:'salah'},
+ asr:{title:'After Asr',body:'Your after-salah azkar, then the evening azkar.',azkar:'salah'},
+ maghrib:{title:'After Maghrib',body:'A minute for your after-salah azkar.',azkar:'salah'},
+ isha:{title:'After Isha',body:'A minute for your after-salah azkar.',azkar:'salah'},
+ bedtime:{title:'Before sleep',body:'End the day with your before-sleep azkar.',azkar:'sleep'},
+};
+
+// Instant at which the wall clock in `timezone` shows `day` `time` (two passes settle DST edges).
+export function localInstant(day,time,timezone){
+ const [y,m,d]=day.split('-').map(Number),[h,mi]=time.split(':').map(Number),target=Date.UTC(y,m-1,d,h,mi);
+ let t=target;
+ for(let i=0;i<2;i++){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:timezone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));
+  t+=target-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);
+ }
+ return t;
+}
+// Every reminder for a local day: 20 minutes after each adhan (Karachi method, Hanafi Asr) and the chosen bedtime.
+export function eventsFor(day,owner){
+ const [y,m,d]=day.split('-').map(Number),params=CalculationMethod.Karachi();params.madhab=Madhab.Hanafi;
+ // adhan only reads the calendar date from this Date, so the runtime's own timezone does not matter.
+ const times=new PrayerTimes(new Coordinates(owner.lat,owner.lng),new Date(y,m-1,d),params);
+ return [...['fajr','dhuhr','asr','maghrib','isha'].map(name=>({name,at:times[name].getTime()+AFTER_ADHAN})),{name:'bedtime',at:localInstant(day,owner.bedtime,owner.timezone)}].map(e=>({...e,day}));
+}
+export function dueEvents(owner,now){
+ const today=dayKey(new Date(now),owner.timezone);
+ return [shiftDay(today,-1),today].flatMap(day=>eventsFor(day,owner)).filter(e=>e.at<=now&&now-e.at<WINDOW);
+}
+export function validOwner(o){
  try{
-  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:reminder.timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
-  const current=Number(parts.find(p=>p.type==='hour').value)*60+Number(parts.find(p=>p.type==='minute').value);
-  const [h,m]=reminder.time.split(':').map(Number),delta=current-(h*60+m);
-  const elapsed=(delta+1440)%1440;
-  return elapsed<15?(delta<0?shiftDay(dayKey(now,reminder.timezone),-1):dayKey(now,reminder.timezone)):false;
+  const url=new URL(o.subscription.endpoint);new Intl.DateTimeFormat('en',{timeZone:o.timezone});
+  return url.protocol==='https:'&&PUSH_HOSTS.test(url.hostname)&&typeof o.subscription.keys?.p256dh==='string'&&typeof o.subscription.keys?.auth==='string'
+   &&Number.isFinite(o.lat)&&Math.abs(o.lat)<=66&&Number.isFinite(o.lng)&&Math.abs(o.lng)<=180&&/^([01]\d|2[0-3]):[0-5]\d$/.test(o.bedtime);
  }catch{return false;}
 }
-export const isDue=(reminder,now)=>!!dueDay(reminder,now);
-export function fields(obj){return Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?{integerValue:String(v)}:{mapValue:{fields:fields(v)}}]));}
-export function unfields(obj){return Object.fromEntries(Object.entries(obj||{}).map(([k,v])=>[k,'stringValue'in v?v.stringValue:'booleanValue'in v?v.booleanValue:'integerValue'in v?Number(v.integerValue):'mapValue'in v?unfields(v.mapValue.fields):null]));}
-const b64=bytes=>btoa(String.fromCharCode(...bytes)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
-const encode=obj=>b64(new TextEncoder().encode(JSON.stringify(obj)));
-let tokenCache;
-async function accessToken(env){
- if(tokenCache?.expires>Date.now()+60000)return tokenCache.token;
- const now=Math.floor(Date.now()/1000);
- const head=encode({alg:'RS256',typ:'JWT'}),payload=encode({iss:env.GOOGLE_CLIENT_EMAIL,scope:'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging',aud:'https://oauth2.googleapis.com/token',iat:now,exp:now+3600});
- const pem=env.GOOGLE_PRIVATE_KEY.replace(/\\n/g,'\n').replace(/-----[^-]+-----|\s/g,'');
- const key=await crypto.subtle.importKey('pkcs8',Uint8Array.from(atob(pem),c=>c.charCodeAt(0)),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
- const sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,new TextEncoder().encode(head+'.'+payload));
- const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion:head+'.'+payload+'.'+b64(new Uint8Array(sig))})});
- if(!response.ok)throw new Error(`OAuth ${response.status}`);
- const data=await response.json();tokenCache={token:data.access_token,expires:Date.now()+data.expires_in*1000};return data.access_token;
-}
-export async function deliver(env,now=new Date()){
- if(!/^[a-z][a-z0-9-]{4,29}$/.test(env.FIREBASE_PROJECT_ID)||!/^[A-Za-z0-9_-]{1,128}$/.test(env.OWNER_UID))throw new Error('Invalid project or owner configuration');
- const token=await accessToken(env),headers={Authorization:`Bearer ${token}`,'Content-Type':'application/json'};
- const root=`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents`;
- const owner=`${root}/users/${env.OWNER_UID}`;
- const response=await fetch(`${owner}/records/reminder`,{headers});if(response.status===404)return;if(!response.ok)throw new Error(`Read reminder ${response.status}`);
- const reminder=unfields((await response.json()).fields).data;
- if(!reminder||!isDue(reminder,now))return;
- const day=dueDay(reminder,now);
- const deliveryUrl=`${owner}/deliveries/${day}`;
- const sent=await fetch(deliveryUrl,{headers});if(sent.ok)return;if(sent.status!==404)throw new Error(`Read delivery ${sent.status}`);
- const daily=await fetch(`${owner}:runQuery`,{method:'POST',headers,body:JSON.stringify({structuredQuery:{from:[{collectionId:'records'}],where:{fieldFilter:{field:{fieldPath:'data.day'},op:'EQUAL',value:{stringValue:day}}}}})});
- if(!daily.ok)throw new Error(`Read daily progress ${daily.status}`);
- const events=(await daily.json()).filter(r=>r.document).map(r=>unfields(r.document.fields)).filter(r=>r.kind==='event').sort((a,b)=>a.updatedAt-b.updatedAt);
- if(events.length&&events.length>=events[0].data.goal)return;
- // shortcut: claim before sending prevents duplicate nudges; a crash after claiming can skip that day's reminder.
- const claim=await fetch(`${deliveryUrl}?currentDocument.exists=false`,{method:'PATCH',headers,body:JSON.stringify({fields:fields({day,status:'claimed'})})});
- if(claim.status===409||claim.status===412)return;if(!claim.ok)throw new Error(`Claim reminder ${claim.status}`);
- const push=await fetch(`https://fcm.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/messages:send`,{method:'POST',headers,body:JSON.stringify({message:{token:reminder.token,data:{kind:'daily-reading'},webpush:{headers:{TTL:'900',Urgency:'normal'}}}})});
- if(!push.ok){
-  const failure=await push.json();
-  const expired=failure.error?.details?.some(d=>d.errorCode==='UNREGISTERED');
-  if(expired){
-   // Updating only the flag cannot overwrite a newly edited time or subscription token.
-   const latest=await fetch(`${owner}/records/reminder`,{headers});
-   if(latest.ok){const doc=await latest.json();if(unfields(doc.fields).data?.token===reminder.token){
-    await fetch(`${owner}/records/reminder?updateMask.fieldPaths=data.enabled&updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=syncedAt&currentDocument.updateTime=${encodeURIComponent(doc.updateTime)}`,{method:'PATCH',headers,body:JSON.stringify({fields:{...fields({data:{enabled:false},updatedAt:Math.max(Date.now(),Number(unfields(doc.fields).updatedAt||0)+1)}),syncedAt:{timestampValue:new Date().toISOString()}}})});
-   }}
-  }
-  console.error('Reminder delivery failed',push.status);return;
+
+const vapid=env=>({publicKey:env.VAPID_PUBLIC_KEY,privateJwk:env.VAPID_PRIVATE_JWK,subject:env.VAPID_SUBJECT});
+export async function deliver(env,now=Date.now()){
+ const owner=await env.REMINDERS.get('owner','json');
+ if(!owner)return;
+ for(const e of dueEvents(owner,now)){
+  const key=`sent:${e.day}:${e.name}`;
+  // shortcut: KV is eventually consistent, so two overlapping cron runs could rarely send a duplicate; fine for one user.
+  if(await env.REMINDERS.get(key))continue;
+  await env.REMINDERS.put(key,'1',{expirationTtl:172800});
+  const res=await sendPush(owner.subscription,MESSAGES[e.name],vapid(env));
+  if(res.status===404||res.status===410){await env.REMINDERS.delete('owner');return;}
+  if(!res.ok)console.error('Push failed',e.name,res.status);
  }
- await fetch(`${deliveryUrl}?updateMask.fieldPaths=status`,{method:'PATCH',headers,body:JSON.stringify({fields:fields({status:'sent'})})});
 }
-export default {async scheduled(_event,env,ctx){ctx.waitUntil(deliver(env));},fetch(){return new Response('Tilawah reminders: scheduled delivery only.',{status:404});}};
+
+function cors(request,env){
+ const origin=request.headers.get('Origin');
+ return (env.ALLOWED_ORIGINS||'').split(',').includes(origin)?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type',Vary:'Origin'}:null;
+}
+// One owner per deployment: the first phone to subscribe pairs and gets a random id; only that id can change or test it.
+export async function handle(request,env){
+ const headers=cors(request,env);
+ if(!headers)return new Response('Forbidden',{status:403});
+ if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
+ const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{...headers,'Content-Type':'application/json'}});
+ if(request.method!=='POST')return json({error:'Not found'},404);
+ let body;try{body=await request.json();}catch{return json({error:'Invalid JSON'},400);}
+ const path=new URL(request.url).pathname,current=await env.REMINDERS.get('owner','json');
+ if(current&&current.id!==body.id)return json({error:'Reminders are already paired with another phone.'},403);
+ if(path==='/subscribe'){
+  const owner={id:current?.id||crypto.randomUUID(),subscription:body.subscription,lat:Math.round(body.lat*100)/100,lng:Math.round(body.lng*100)/100,timezone:body.timezone,bedtime:body.bedtime};
+  if(!validOwner(owner))return json({error:'Invalid reminder settings'},400);
+  await env.REMINDERS.put('owner',JSON.stringify(owner));
+  return json({id:owner.id});
+ }
+ if(!current)return json({error:'Not paired'},404);
+ if(path==='/unsubscribe'){await env.REMINDERS.delete('owner');return json({ok:true});}
+ if(path==='/test'){const res=await sendPush(current.subscription,{title:'Tilawah reminders are on',body:'You will hear from Tilawah after each salah and at bedtime.',azkar:'salah'},vapid(env));return json({ok:res.ok,status:res.status},res.ok?200:502);}
+ return json({error:'Not found'},404);
+}
+export default {async scheduled(_event,env,ctx){ctx.waitUntil(deliver(env));},fetch:handle};

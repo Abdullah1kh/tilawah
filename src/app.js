@@ -18,6 +18,8 @@ const settings=()=>({...defaults,...record('settings')?.data});
 const today=()=>dayKey(new Date(),settings().timezone);
 const stats=()=>summarize(records,today());
 const goal=()=>stats().days[today()]?.goal||(today()<settings().goalEffective?settings().previousGoal:settings().goal);
+const REMINDER_URL=import.meta.env.VITE_REMINDER_URL,VAPID_KEY=import.meta.env.VITE_VAPID_PUBLIC_KEY;
+const reminders=()=>{const d=record('reminders')?.data;return d?.id?d:null;};
 const position=()=>record('position')?.data||{surah:1,ayah:1};
 const juzOf=(s,a)=>juzStarts.findLast(j=>j.surah<s||(j.surah===s&&j.ayah<=a)).id;
 // Draft session lives in a 'local' record so it stays on this device and never syncs.
@@ -57,7 +59,7 @@ function azkarPage(){
  <ol class="dhikr-list">${s.items.map(i=>{const n=Math.min(Number(c[i.id])||0,i.repeat);return `<li class="dhikr ${n>=i.repeat?'done':''}" data-dhikr="${i.id}"><p class="arabic" lang="ar" dir="rtl">${esc(i.arabic)}</p><p class="translation">${esc(i.english)}</p><button class="counter" aria-label="Count this dhikr">${icon('check')}<span>${n} / ${i.repeat}</span></button></li>`;}).join('')}</ol>
  <button class="secondary" id="azkar-reset">${icon('arrow-counter-clockwise')}Start again</button></section>`;
 }
-function openAzkar(id){azkarSet=id;view='azkar';render();window.scrollTo(0,0);}
+function openAzkar(id){if(id&&!azkar.sets.some(s=>s.id===id))id=null;azkarSet=id;view='azkar';render();window.scrollTo(0,0);}
 function tapDhikr(li){
  if(getSelection().toString())return;
  const s=azkar.sets.find(x=>x.id===azkarSet),item=s.items.find(i=>String(i.id)===li.dataset.dhikr),was=li.classList.contains('done');
@@ -107,7 +109,7 @@ function preferences(){
  const set=settings(),ready=!!config.firebase?.apiKey;
  return `<section class="page-wrap settings"><button class="text-link back" data-view="today">${icon('arrow-left')}Today</button><h1>Settings</h1><section class="panel"><h2>Your reading</h2><label class="setting-row"><span>Daily ayah goal<small>Changes begin tomorrow.</small></span><input id="daily-goal" type="number" min="1" max="500" value="${set.goal}"/></label><label class="setting-row"><span>Arabic text size</span><select id="font-size"><option value="30" ${set.fontSize===30?'selected':''}>Comfortable</option><option value="36" ${set.fontSize===36?'selected':''}>Large</option><option value="44" ${set.fontSize===44?'selected':''}>Extra large</option></select></label><label class="setting-row"><span>Appearance</span><select id="theme"><option value="light" ${set.theme==='light'?'selected':''}>Paper</option><option value="dark" ${set.theme==='dark'?'selected':''}>Night</option></select></label><label class="setting-row"><span>Reading timezone<small>Used for streaks and reminders.</small></span><select id="timezone">${[...new Set([set.timezone,Intl.DateTimeFormat().resolvedOptions().timeZone,...Intl.supportedValuesOf('timeZone')])].map(z=>`<option ${z===set.timezone?'selected':''}>${esc(z)}</option>`).join('')}</select></label></section>
  <section class="panel"><h2>Safe with you.</h2><p id="account-status">${esc(status.message)}</p><p class="muted">Your reading saves automatically on this device. Sign in once to keep a private cloud copy.</p>${status.user?'<button id="sign-out" class="secondary">Sign out</button>':`<button id="sign-in" class="primary">${icon('cloud')}Sign in with Google</button>`}${!ready?'<p class="setup-note">Cloud sync is not configured on this installation yet. Reading and local saving work now. The repository’s setup guide connects your own free Firebase project.</p>':''}${status.uid?`<p class="setup-note">Account UID for owner setup: <code>${esc(status.uid)}</code>. No data has been shared with this account.</p>`:''}<p id="offline-status" class="muted"></p></section>
- <section class="panel"><h2>A gentle reminder.</h2><p class="muted">One daily nudge, only if your reading goal is still waiting.</p><label class="setting-row"><span>Reminder time</span><input id="reminder-time" type="time" value="${esc(record('reminder')?.data.time||'20:00')}"/></label><button id="enable-reminder" class="secondary">${icon('bell')} ${record('reminder')?.data.enabled?'Update reminder':'Enable reminder'}</button>${record('reminder')?.data.enabled?'<button id="disable-reminder" class="text-button">Turn off</button>':''}${!config.vapidPublicKey?'<p class="setup-note">Scheduled reminders need the optional free reminder service. No notification permission is requested until it is configured.</p>':''}</section>
+ <section class="panel"><h2>Reminders</h2><p class="muted">A notification 20 minutes after each adhan for your after-salah azkar, and one at bedtime for the before-sleep azkar. Prayer times come from your location (Karachi method, Hanafi Asr).</p><label class="setting-row"><span>Bedtime</span><input id="bedtime" type="time" value="${esc(reminders()?.bedtime||'22:30')}"/></label><button id="enable-reminders" class="primary">${icon('bell')}${reminders()?'Update location & bedtime':'Turn on reminders'}</button>${reminders()?`<p><button id="test-reminder" class="secondary">${icon('paper-plane-tilt')}Send a test</button> <button id="disable-reminders" class="text-button">Turn off</button></p>`:''}${!REMINDER_URL?'<p class="setup-note">The free reminder service is not connected to this installation yet.</p>':''}</section>
  <section class="panel"><h2>Keep Tilawah close.</h2><h3>Install on iPhone</h3><p>Open this address in Safari. Tap <strong>Share → Add to Home Screen → Add</strong>, then open the Tilawah icon. Let the first download finish before going offline.</p>${config.edition==='private'?'':'<h3>Install on Android</h3><p>Open in Chrome. Tap the browser menu → <strong>Add to Home screen</strong> or <strong>Install app</strong>, then confirm.</p>'}<button id="persist" class="secondary">${icon('device-mobile')}Protect offline storage</button><p class="muted">Normal locking, closing and restarting preserve saved data. Clearing website data removes the phone copy; signed-in users can restore synced progress.</p></section><details class="panel"><summary>About Tilawah & content credits</summary><p>Tilawah · تلاوة — Your daily connection with the Quran.</p><p>Free and open source, shared in the spirit of sadaqah jariyah. No ads, tracking, subscriptions or social feeds. Your notes remain private to your configured account.</p><p>Arabic text from <a href="https://tanzil.net">Tanzil</a>, unchanged. Translation by <a href="https://www.clearquran.com">Talal Itani, ClearQuran.com</a>, unchanged. Dataset compiled by <a href="https://github.com/risan/quran-json">Risan Bagja</a>. Amiri Quran font by Khaled Hosny.</p><p><a href="${base}data/LICENSE.txt">Full content licences</a>. App code: MIT. No affiliation with Quranly.</p></details></section>`;
 }
 function go(next){if(next==='azkar')azkarSet=null;view=next;render();if(next!=='quran')window.scrollTo(0,0);}
@@ -136,8 +138,9 @@ function bind(){
  $('#sign-in')?.addEventListener('click',async()=>{try{await cloud.login();render();}catch(e){toast(e.code==='auth/popup-closed-by-user'?'Sign-in cancelled. Your reading is saved here.':e.message);}});
  $('#sign-out')?.addEventListener('click',async()=>{await cloud.logout();render();});
  $('#persist')?.addEventListener('click',async()=>{const granted=await navigator.storage?.persist?.();toast(granted?'Persistent storage enabled.':'Your browser manages storage automatically. Cloud sync remains your recovery copy.');});
- $('#enable-reminder')?.addEventListener('click',enableReminder);
- $('#disable-reminder')?.addEventListener('click',async()=>{if(await save('reminder','reminder',{...record('reminder').data,enabled:false})){const registration=await navigator.serviceWorker.getRegistration();const subscription=await registration?.pushManager.getSubscription();await subscription?.unsubscribe();toast('Reminder disabled here. Cloud update waits for sync.');}});
+ $('#enable-reminders')?.addEventListener('click',enableReminders);
+ $('#test-reminder')?.addEventListener('click',()=>reminderCall('/test').then(()=>toast('Test sent. It should arrive in a few seconds.'),e=>toast('Test failed: '+e.message)));
+ $('#disable-reminders')?.addEventListener('click',async()=>{try{await reminderCall('/unsubscribe');await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription().then(x=>x?.unsubscribe());await save('reminders','local',{off:true});toast('Reminders are off.');}catch(e){toast('Could not turn off reminders: '+e.message);}});
  if(view==='settings')void offlineStatus();
 }
 async function jump(surah,ayah){if(await save('position','position',{surah,ayah},false))go('quran');}
@@ -203,18 +206,22 @@ function openNote(key){
  dialog.querySelector('form').onsubmit=close;dialog.oncancel=close;
  dialog.showModal();field.focus();
 }
-async function enableReminder(){
- if(!config.vapidPublicKey){toast('Set up the free reminder service first. See the deployment guide.');return;}
- if(!status.user){toast('Sign in to your owner account before enabling reminders.');return;}
- if(!('serviceWorker'in navigator)||!('PushManager'in window)){toast('Install Tilawah on your Home Screen to enable reminders on a supported device.');return;}
+async function reminderCall(path,body={}){
+ const res=await fetch(REMINDER_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,id:reminders()?.id})});
+ const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||`service error ${res.status}`);return data;
+}
+async function enableReminders(){
+ if(!REMINDER_URL||!VAPID_KEY){toast('The reminder service is not set up yet.');return;}
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)){toast('Add Tilawah to your Home Screen, then turn on reminders from there.');return;}
+ const bedtime=$('#bedtime').value||'22:30';
  try{
-  const permission=await Notification.requestPermission();if(permission!=='granted'){toast('Notifications stay off. You can change this in phone settings.');return;}
-  const registration=await navigator.serviceWorker.ready;
-  const {getMessaging,getToken}=await import('firebase/messaging');
-  const token=await getToken(getMessaging(),{vapidKey:config.vapidPublicKey,serviceWorkerRegistration:registration});
-  const saved=await save('reminder','reminder',{enabled:true,time:$('#reminder-time').value||'20:00',timezone:settings().timezone,token});
-  if(saved)toast('Reminder saved. Delivery starts after cloud sync.');
- }catch(e){toast('Could not enable reminders: '+e.message);}
+  if(await Notification.requestPermission()!=='granted'){toast('Notifications are off. Allow them in iPhone Settings → Notifications → Tilawah.');return;}
+  const pos=await new Promise((ok,fail)=>navigator.geolocation.getCurrentPosition(ok,fail,{maximumAge:86400000,timeout:20000}));
+  const registration=await navigator.serviceWorker.ready,key=Uint8Array.from(atob(VAPID_KEY.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const subscription=await registration.pushManager.getSubscription()||await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  const {id}=await reminderCall('/subscribe',{subscription:subscription.toJSON(),lat:pos.coords.latitude,lng:pos.coords.longitude,timezone:settings().timezone,bedtime});
+  if(await save('reminders','local',{id,bedtime}))toast('Reminders are on. Tap “Send a test” to check.');
+ }catch(e){toast(e.code===1?'Location is needed for prayer times. Allow it in iPhone Settings → Privacy → Location Services.':'Could not turn on reminders: '+e.message);}
 }
 async function offlineStatus(){
  if(!('caches'in window))return;
@@ -229,12 +236,13 @@ async function start(){
   store=await createStore();records=(await store.getAll()).filter(r=>validRecord(r,quran));
   if(!record('local-defaults')){await store.putRecord('local-defaults','local',{timezone:defaults.timezone});records=(await store.getAll()).filter(r=>validRecord(r,quran));}
   defaults.timezone=record('local-defaults').data.timezone;render();
+  const fromNotification=new URLSearchParams(location.hash.slice(1)).get('azkar');if(fromNotification){history.replaceState(null,'',location.pathname);openAzkar(fromNotification);}
   window.addEventListener('scroll',()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(readerScroll);}},{passive:true});
   try{cloud=await connectCloud(config,store,updateStatus,async()=>{await refresh(view!=='quran'&&!document.querySelector('dialog[open]'));},r=>validRecord(r,quran));}
   catch{cloud=await connectCloud({},store,updateStatus,async()=>{});updateStatus({mode:'pending',message:'Saved here · cloud setup unavailable'});}
   if('serviceWorker'in navigator&&!import.meta.env.DEV){
    try{await navigator.serviceWorker.register(base+'sw.js',{scope:base});}catch{toast('Offline download unavailable. Your reading progress is still saved here.');}
-   navigator.serviceWorker.addEventListener('message',()=>void offlineStatus());
+   navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.azkar)openAzkar(e.data.azkar);else void offlineStatus();});
   }
   setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('dialog[open]')){void refresh(view!=='quran');void cloud?.sync();}},60000);
  }catch(error){$('#app').innerHTML=`<main class="loading"><h1>Let’s try again.</h1><p>Tilawah couldn’t open its reading data or storage.</p><p>${esc(error.message)}</p><button onclick="location.reload()">Reload</button></main>`;}
