@@ -49,8 +49,8 @@ function render(){
  const set=settings(),dt=set.theme==='auto'?dayTimes():null;document.documentElement.dataset.theme=dt?(Date.now()>=dt.maghrib||Date.now()<dt.fajr?'dark':'light'):set.theme;document.documentElement.style.setProperty('--arabic-size',`${set.fontSize}px`);
  const navigation=[['today','house','Today'],['quran','book-open','Quran'],['azkar','hands-praying','Dhikr'],['profile','user-circle','Profile'],['settings','gear-six','Settings']];
  const tab=view==='read'?'quran':view==='tasbih'?'azkar':view,reading=view==='read';
- $('#app').innerHTML=`<aside class="sidebar"><a href="#today" class="brand" aria-label="Tilawah home"><img src="${base}icon.svg" alt=""/><span>Tilawah<small>YOUR DAILY CONNECTION</small></span></a><nav aria-label="Main navigation">${navigation.map(([id,i,label])=>`<button data-view="${id}" class="nav-item ${tab===id?'active':''}" ${tab===id?'aria-current="page"':''}>${tabIcon(i,tab===id)}<span>${label}</span></button>`).join('')}</nav><div class="sidebar-footer"><button data-view="settings" class="nav-item ${view==='settings'?'active':''}">${icon('sliders-horizontal')}<span>Settings & help</span></button></div></aside>
- <div class="workspace ${reading?'reading':''}">${reading?'':`<header class="topbar"><a href="#today" class="mobile-brand"><img src="${base}icon.svg" alt=""/>Tilawah</a><span class="desktop-kicker"></span><div class="top-actions"><span class="save-dot" aria-hidden="true"></span><span id="sync-status" class="sync-status">${esc(status.message)}</span><button class="icon-button" data-view="settings" aria-label="Settings">${icon('sliders-horizontal')}</button></div></header>`}<main id="main" tabindex="-1">${view==='today'?todayPage():reading?readerPage():view==='quran'?quranPage():view==='azkar'?azkarPage():view==='tasbih'?tasbihPage():view==='profile'?profilePage():preferences()}</main>${reading?'':'<footer class="attribution">Arabic: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> and <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> (Indo-Pak, transliteration) · Translation by <a href="https://www.clearquran.com" target="_blank" rel="noopener">Talal Itani, ClearQuran.com</a></footer>'}</div>
+ $('#app').innerHTML=`<aside class="sidebar"><a href="#today" class="brand" aria-label="Tilawah home"><img src="${base}icon.svg" alt=""/><span>Tilawah<small>YOUR DAILY CONNECTION</small></span></a><nav aria-label="Main navigation">${navigation.map(([id,i,label])=>`<button data-view="${id}" class="nav-item ${tab===id?'active':''}" ${tab===id?'aria-current="page"':''}>${tabIcon(i,tab===id)}<span>${label}</span></button>`).join('')}</nav></aside>
+ <div class="workspace ${reading?'reading':''}">${reading?'':`<header class="topbar"><a href="#today" class="mobile-brand"><img src="${base}icon.svg" alt=""/>Tilawah</a><span class="desktop-kicker"></span><div class="top-actions"><span class="top-chip" title="Day streak">${icon('flame')}${stats().streak}</span><span class="top-chip" title="Hasanat today">${icon('sparkle')}${hasanatOn(records,today()).toLocaleString()}</span></div></header>`}<main id="main" tabindex="-1">${view==='today'?todayPage():reading?readerPage():view==='quran'?quranPage():view==='azkar'?azkarPage():view==='tasbih'?tasbihPage():view==='profile'?profilePage():preferences()}</main>${reading?'':'<footer class="attribution">Arabic: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> and <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> (Indo-Pak, transliteration) · Translation by <a href="https://www.clearquran.com" target="_blank" rel="noopener">Talal Itani, ClearQuran.com</a></footer>'}</div>
  ${reading?'':`<nav class="mobile-nav" aria-label="Mobile navigation">${navigation.map(([id,i,label])=>`<button data-view="${id}" ${tab===id?'aria-current="page"':''} class="${tab===id?'active':''}">${tabIcon(i,tab===id)}<span>${label}</span></button>`).join('')}</nav>`}<dialog id="move-dialog" aria-labelledby="move-heading"></dialog>`;
  bind();
 }
@@ -153,11 +153,14 @@ function sunnahDue(){
  const t=dayTimes(),now=Date.now(),friday=new Date(today()+'T12:00:00Z').getUTCDay()===5,evening=now>=t.maghrib,beforeFajr=now<t.fajr;
  return SUNNAH.filter(s=>s.when==='friday'?friday:s.when==='night'?evening||beforeFajr:beforeFajr);
 }
+// Only what is left to read is listed; finished readings collapse into a count.
 function sunnahCards(){
  const due=sunnahDue();if(!due.length)return '';
  const title=due.every(s=>s.when==='friday')?'Jumu‘ah':due.some(s=>s.when==='tahajjud')?'Night & tahajjud':due.some(s=>s.when==='night')?'Night routine':'Sunnah';
- return `<section class="panel sunnah"><div class="section-heading"><h2>${title}</h2><span class="muted">${due.filter(s=>sunnahState(s.id).done).length} of ${due.length} done</span></div>
- ${due.map(s=>{const st=sunnahState(s.id);return `<div class="sunnah-row ${st.done?'done':''}"><button class="sunnah-start" data-sunnah="${s.id}">${icon(st.done?'check-circle':'play-circle')}<span><strong>${esc(s.title)}</strong><small>${st.done?'Read today':st.at?`Continue from ${st.at[0]}:${st.at[1]}`:`${s.from[0]}:${s.from[1]}${s.to[0]!==s.from[0]||s.to[1]!==s.from[1]?`–${s.to[0]!==s.from[0]?s.to[0]+':':''}${s.to[1]}`:''}`}</small></span></button><details><summary aria-label="Why read this">${icon('info')}</summary><p>${esc(s.why)}</p></details></div>`;}).join('')}</section>`;
+ const left=due.filter(s=>!sunnahState(s.id).done),done=due.length-left.length;
+ if(!left.length)return `<section class="panel sunnah"><div class="section-heading"><h2>${title}</h2><span class="muted">${icon('check-circle')} all ${due.length} read today</span></div></section>`;
+ return `<section class="panel sunnah"><div class="section-heading"><h2>${title}</h2><span class="muted">${done?`${icon('check-circle')} ${done} read · `:''}${left.length} left</span></div>
+ ${left.map(s=>{const st=sunnahState(s.id);return `<div class="sunnah-row"><button class="sunnah-start" data-sunnah="${s.id}">${icon('play-circle')}<span><strong>${esc(s.title)}</strong><small>${st.at?`Continue from ${st.at[0]}:${st.at[1]}`:`${s.from[0]}:${s.from[1]}${s.to[0]!==s.from[0]||s.to[1]!==s.from[1]?`–${s.to[0]!==s.from[0]?s.to[0]+':':''}${s.to[1]}`:''}`}</small></span></button><details><summary aria-label="Why read this">${icon('info')}</summary><p>${esc(s.why)}</p></details></div>`;}).join('')}</section>`;
 }
 // Real prayer times need a saved location; returns null without one.
 function prayerTimesOn(date){
@@ -173,7 +176,7 @@ function prayerCard(){
  if(!t)return `<section class="panel prayer"><div class="section-heading"><h2>Prayer times</h2></div><p class="muted">Allow your location once to see today’s prayer times where you are.</p><button class="secondary" id="set-location">${icon('map-pin')}Use my location</button></section>`;
  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
  const n=nextPrayer(Date.now(),t,prayerTimesOn(tomorrow).fajr);
- return `<section class="panel prayer"><div class="section-heading"><h2>Next: ${n.name}</h2><span class="muted"><strong>${timeOf(n.at)}</strong> · ${until(n.at)}</span></div><div class="prayer-row">${[['Fajr','fajr'],['Sunrise','sunrise'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha']].map(([l,k])=>`<div class="${l===n.name&&n.at===t[k]?'next':''}"><span>${l}</span><strong>${timeOf(t[k]).replace(/\s?[AP]M/,'')}</strong></div>`).join('')}</div><p class="muted">Karachi method, Hanafi Asr · from your saved location</p></section>`;
+ return `<details class="panel prayer"><summary>${icon('clock')}<span><strong>Next: ${n.name} ${timeOf(n.at)}</strong><small>${until(n.at)}</small></span>${icon('caret-down')}</summary><div class="prayer-row">${[['Fajr','fajr'],['Sunrise','sunrise'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha']].map(([l,k])=>`<div class="${l===n.name&&n.at===t[k]?'next':''}"><span>${l}</span><strong>${timeOf(t[k]).replace(/\s?[AP]M/,'')}</strong></div>`).join('')}</div><p class="muted">Karachi method, Hanafi Asr · from your saved location</p></details>`;
 }
 function specialCards(){
  const h=hijriToday(),tomorrow=specialDays(hijri(shiftDay(today(),1),settings().hijriOffset)).filter(s=>s.fast);
@@ -235,19 +238,17 @@ function weekStrip(st,days){
 }
 function continueCard(){
  const p=position(),s=quran.surahs[p.surah-1],fresh=!records.some(r=>r.kind==='event'),pct=Math.round(quranProgress(quran,p)*1000)/10;
- return `<section class="continue-card"><span class="eyebrow">${fresh?'START READING':'CONTINUE WHERE YOU LEFT OFF'}</span><span class="continue-title"><strong>${esc(s.englishName)}</strong><span class="surah-row-arabic" lang="ar" dir="rtl">${esc(s.name)}</span></span><span class="continue-meta">Ayah ${p.ayah} of ${s.verses.length} · Para ${juzOf(p.surah,p.ayah)}</span><div class="mini-bar" aria-hidden="true"><span style="width:${(p.ayah-1)/s.verses.length*100}%"></span></div><span class="continue-meta">${pct}% of the Quran</span><div class="continue-actions"><button class="light-button" data-start-reading>${icon('play')}${fresh?'Start reading':'Continue reading'}</button><button class="ghost-button" data-view="quran">Choose a place</button></div></section>`;
+ return `<section class="continue-card"><span class="eyebrow">${fresh?'START READING':'CONTINUE WHERE YOU LEFT OFF'}</span><span class="continue-title"><strong>${esc(s.englishName)}</strong><span class="surah-row-arabic" lang="ar" dir="rtl">${esc(s.name)}</span></span><span class="continue-meta">Ayah ${p.ayah} of ${s.verses.length} · Para ${juzOf(p.surah,p.ayah)}</span><div class="mini-bar" aria-hidden="true"><span style="width:${(p.ayah-1)/s.verses.length*100}%"></span></div><span class="continue-meta">${pct}% of the Quran</span>${todayGoal()}<div class="continue-actions"><button class="light-button" data-start-reading>${icon('play')}${fresh?'Start reading':'Continue reading'}</button><button class="ghost-button" data-view="quran">Choose a place</button></div></section>`;
 }
-function goalPanel(){
+function todayGoal(){
  const g=goal(),n=todayCount(),h=hasanatOn(records,today());
- return `<section class="panel"><div class="section-heading"><h2>Today’s goal</h2><span class="muted"><strong>${n}</strong> / ${g} ayahs</span></div><div class="goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(n,g)}" aria-label="Today’s goal"><span style="width:${Math.min(100,n/g*100)}%"></span></div><p class="muted">${n>=g?'Goal complete. May it be accepted.':n?`${g-n} more to reach today’s goal.`:'A few ayahs is enough to begin.'} ${h?`· <strong>${h.toLocaleString()}</strong> hasanat today`:''}</p></section>`;
+ return `<div class="today-goal" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(n,g)}" aria-label="Today’s goal"><span class="goal-ring" style="--p:${Math.min(100,n/g*100)}%"><span>${n}/${g}</span></span><span><strong>${n>=g?'Today’s goal complete. MashaAllah':n?`${g-n} more ${g-n===1?'ayah':'ayahs'} for today’s goal`:`Today’s goal: ${g} ayahs`}</strong><small>${h?`+${h.toLocaleString()} hasanat today`:'Every letter is ten hasanat'}</small></span></div>`;
 }
 function todayPage(){
- const st=stats(),date=new Date(today()+'T12:00:00Z').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
- return `<section class="page-wrap today"><p class="eyebrow">${esc(date.toUpperCase())} · ${esc(hijriLabel(hijriToday()).toUpperCase())}</p><h1>Assalamu alaikum.</h1>${ramadanCard()}${continueCard()}${prayerCard()}${specialCards()}
+ const date=new Date(today()+'T12:00:00Z').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+ return `<section class="page-wrap today"><p class="eyebrow">${esc(date.toUpperCase())} · ${esc(hijriLabel(hijriToday()).replace(' AH','').toUpperCase())}</p><h1>Assalamu alaikum.</h1>${ramadanCard()}${continueCard()}${prayerCard()}${specialCards()}
  ${nowSets().map(full=>{const z=shown(full),d=doneCount(azkarCounts(),z);return `<button class="panel azkar-card" data-azkar="${z.id}"><span class="surah-number">${icon(setIcons[z.id]||'list-heart')}</span><span class="surah-row-title"><strong>${esc(z.title)}</strong><small>${d===z.items.length?'Complete today':`${d} of ${z.items.length} done`}</small></span>${icon('arrow-right')}</button>`;}).join('')}
- ${sunnahCards()}
- ${goalPanel()}
- <section class="panel"><div class="section-heading"><h2>This week</h2><span class="muted">${icon('flame')} ${st.streak} day streak</span></div>${weekStrip(st,7)}<button class="text-link" data-view="profile">Your profile ${icon('arrow-right')}</button></section></section>`;
+ ${sunnahCards()}</section>`;
 }
 function quranPage(){
  const s=quran.surahs[pickSurah-1],tabs=[['surah','Surah'],['para','Para'],['ayah','Ayah']];
@@ -273,9 +274,9 @@ function readerPage(){
 }
 function profilePage(){
  const st=stats(),p=position(),pct=Math.round(quranProgress(quran,p)*1000)/10;
- return `<section class="page-wrap profile"><div class="section-heading"><h1>Profile</h1><button class="secondary choose" data-view="settings">${icon('sliders-horizontal')}Settings</button></div>
+ return `<section class="page-wrap profile"><h1>Profile</h1>
  <div class="journey-hero"><div><span class="eyebrow">TOTAL HASANAT</span><strong>${st.hasanat.toLocaleString()}</strong><p>+${hasanatOn(records,today()).toLocaleString()} today · estimate, see below</p></div>${icon('sparkle')}</div>
- <div class="stat-grid"><div><strong>${st.streak}</strong><span>Day streak</span></div><div><strong>${st.best}</strong><span>Best streak</span></div><div><strong>${todayCount()}<small> / ${goal()}</small></strong><span>Ayahs today</span></div><div><strong>${st.total.toLocaleString()}</strong><span>Ayahs read</span></div><div><strong>${duration(seconds(today()))}</strong><span>Read today</span></div><div><strong>${duration(allSeconds())}</strong><span>Read in total</span></div></div>
+ <div class="stat-rows"><div>${icon('flame')}<span>Streak</span><strong>${st.streak} ${st.streak===1?'day':'days'}</strong><small>best ${st.best}</small></div><div>${icon('book-open')}<span>Ayahs</span><strong>${todayCount()} / ${goal()} today</strong><small>${st.total.toLocaleString()} in total</small></div><div>${icon('timer')}<span>Reading time</span><strong>${duration(seconds(today()))} today</strong><small>${duration(allSeconds())} in total</small></div></div>
  ${backupAge()===null||backupAge()>=14?`<button class="panel azkar-card" data-view="settings"><span class="surah-number">${icon('cloud-arrow-up')}</span><span class="surah-row-title"><strong>Back up your progress</strong><small>${backupAge()===null?'No backup yet':`Last backup ${backupAge()} days ago`} · keeps everything safe if the app is deleted</small></span>${icon('arrow-right')}</button>`:''}
  ${weekPanel(st)}
  <section class="panel"><div class="section-heading"><h2>Quran progress</h2><span class="muted">${pct}%</span></div><div class="goal-bar"><span style="width:${pct}%"></span></div><p class="muted">Your place: ${esc(place(p))} · Para ${juzOf(p.surah,p.ayah)}</p></section>
@@ -308,6 +309,8 @@ function bind(){
  $('#read-next')?.addEventListener('click',nextAyah);
  $('#read-prev')?.addEventListener('click',async()=>{const d=session?.detour,back=step(quran,here(),-1);if(d){if(back.surah*1000+back.ayah<d.from[0]*1000+d.from[1])return;d.at=[back.surah,back.ayah];await save(`sunnah:${d.id}:${today()}`,'local',{...sunnahState(d.id),at:d.at},false);render();window.scrollTo(0,0);return;}if(await save('position','position',back,false)){render();window.scrollTo(0,0);}});
  $('#read-done')?.addEventListener('click',()=>go('today'));
+ // Swipe left for the next ayah, right for the previous; mostly-vertical drags are scrolling.
+ const area=$('.ayah-view');if(area){let x0=0,y0=0;area.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});area.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.6)(dx<0?$('#read-next'):$('#read-prev'))?.click();},{passive:true});}
  document.querySelectorAll('[data-azkar]').forEach(el=>el.onclick=()=>openAzkar(el.dataset.azkar));
  $('[data-azkar-list]')?.addEventListener('click',()=>openAzkar(null));
  document.querySelectorAll('[data-dhikr]').forEach(li=>li.onclick=e=>{if(!e.target.closest('details'))tapDhikr(li);});
@@ -369,7 +372,7 @@ function choosePlace(surah,ayah){
 function startSession(sunnah){
  const st=sunnah?sunnahState(sunnah.id):{};
  session={start:Date.now(),carried:0,saved:0,nextAt:60,detour:sunnah?{id:sunnah.id,title:sunnah.title,from:sunnah.from,to:sunnah.to,at:st.done||!st.at?sunnah.from:st.at}:null};
- clearInterval(ticker);ticker=setInterval(tick,1000);
+ clearInterval(ticker);ticker=setInterval(tick,1000);void keepAwake();
  loadScripts();
  go('read');
 }
@@ -385,8 +388,11 @@ function showBanner(){const b=session.banner,el=$('#milestone');if(!el)return;el
 // Reading time is added to today's total whenever the reader closes or the app goes to the background.
 function pause(){if(!session?.start)return;session.carried+=Date.now()-session.start;session.start=null;saveTime();}
 function saveTime(){const t=elapsed(),add=t-session.saved;if(add<=0)return;session.saved=t;void save(`time:${today()}`,'local',{seconds:seconds(today())+add},false);}
-function endSession(){if(!session)return;pause();clearInterval(ticker);session=null;}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){void syncLibrary();void cloudBackup();}if(!session)return;if(document.visibilityState==='hidden')pause();else{session.start=Date.now();}});
+// The screen stays on while the reader is open (Screen Wake Lock); iOS 18.4+ supports it in Home Screen apps.
+let wake=null;
+async function keepAwake(){try{if(session&&document.visibilityState==='visible'&&!wake)wake=await navigator.wakeLock?.request('screen');wake?.addEventListener('release',()=>{wake=null;});}catch{}}
+function endSession(){if(!session)return;pause();clearInterval(ticker);session=null;void wake?.release();wake=null;}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){void syncLibrary();void cloudBackup();}if(!session)return;if(document.visibilityState==='hidden')pause();else{session.start=Date.now();void keepAwake();}});
 async function nextAyah(){
  if(busy)return;busy=true;
  try{
