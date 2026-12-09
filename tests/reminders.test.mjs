@@ -59,12 +59,3 @@ test('the Isha reminder on the eve of Arafah mentions the fast; other days are u
  assert.match(messageFor({name:'isha',day:'2026-05-26'},{hijriOffset:-1}).title,/Arafah/);
  assert.equal(messageFor({name:'fajr',day:'2026-05-25'},{}).title,'After Fajr');
 });
-test('cloud backup: stored per link code, invalid data refused',async()=>{
- const kv=new Map(),env={ALLOWED_ORIGINS:'https://abdullah1kh.github.io',REMINDERS:{get:async(k,t)=>kv.has(k)?(t==='json'?JSON.parse(kv.get(k)):kv.get(k)):null,put:async(k,v)=>kv.set(k,v),delete:async k=>kv.delete(k)}};
- const call=(path,body)=>handle(new Request('https://w.dev'+path,{method:'POST',headers:{Origin:'https://abdullah1kh.github.io'},body:JSON.stringify(body)}),env);
- const key='ABCDEFGHIJKLMNOPQRSTUVWX';
- assert.deepEqual(await (await call('/backup/get',{key})).json(),{at:0,data:null});
- assert.equal((await call('/backup/put',{key,at:7,data:'H4sI+/='})).status,200);
- assert.deepEqual(await (await call('/backup/get',{key})).json(),{at:7,data:'H4sI+/='});
- assert.equal((await call('/backup/put',{key,at:8,data:'<script>'})).status,400);
-});

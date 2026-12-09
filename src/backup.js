@@ -11,13 +11,3 @@ export function readBackup(text,isValid){
  const records=data.records.filter(r=>!SKIP.has(r?.id)&&isValid(r));
  return {records,exportedAt:Number(data.exportedAt)||0,skipped:data.records.length-records.length};
 }
-// Cloud copies are gzipped and base64-encoded: a year of daily reading is ~1 MB of JSON but ~150 KB compressed.
-export async function pack(text){
- const gz=await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
- let bin='';const bytes=new Uint8Array(gz);for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
- return btoa(bin);
-}
-export async function unpack(b64){
- const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
- return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-}

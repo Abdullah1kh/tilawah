@@ -11,7 +11,8 @@ import {Coordinates,CalculationMethod,PrayerTimes,Madhab} from 'adhan';
 import {nextMilestone,milestone,hasanatOf,hasanatOn,readAyah,step,quranProgress} from './reading.js';
 import {loadIndopak,loadTranslit} from './texts.js';
 import {transliterate} from './translit.js';
-import {makeBackup,readBackup,pack,unpack} from './backup.js';
+import {makeBackup,readBackup} from './backup.js';
+import {syncOnce} from './sync.js';
 import {hijri,hijriLabel,specialDays,weekSummary,nextPrayer} from './islamic.js';
 
 const base=import.meta.env.BASE_URL;
@@ -39,7 +40,7 @@ const clock=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
 const duration=t=>t<60?`${t} sec`:t<3600?`${Math.round(t/60)} min`:`${Math.floor(t/3600)} h ${Math.round(t%3600/60)} min`;
 function toast(message){$('#notice').textContent=message;$('#notice').classList.add('visible');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').classList.remove('visible'),5000);}
 async function refresh(renderUI=true){records=(await store.getAll()).filter(r=>validRecord(r,quran));if(renderUI)render();}
-function queueSync(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>cloud?.sync(),900);}
+function queueSync(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>{void cloud?.sync();void runSync();},4000);}
 async function save(id,kind,data,renderUI=true){
  try{await store.putRecord(id,kind,data);await refresh(renderUI);queueSync();return true;}
  catch(error){toast('Could not save on this device. Please keep the app open and free some storage.');console.error('Local save failed',error.name);return false;}
@@ -66,7 +67,7 @@ const collections=()=>resolve(azkar,libraryData());
 const shown=c=>({...c,items:c.items.filter(i=>!i.hidden)});
 const collection=id=>collections().find(c=>c.id===id);
 async function saveLibrary(library,updatedAt=Date.now(),push=true){
- try{await store.putRecord('dhikr-library','local',{library,updatedAt});await refresh(false);if(push)void pushLibrary();return true;}
+ try{await store.putRecord('dhikr-library','local',{library,updatedAt});await refresh(false);if(push)queueSync();return true;}
  catch{toast('Could not save on this device.');return false;}
 }
 // Today's prayer times from the location saved when reminders were turned on, else typical times.
@@ -214,25 +215,6 @@ function weekPanel(st){
  const grace=st.graces.at(-1);
  return `<section class="panel"><div class="section-heading"><h2>This week</h2><span class="muted">${change===null?'':`${change>=0?'▲':'▼'} ${Math.abs(change)}% hasanat vs last week`}</span></div><div class="stat-grid"><div><strong>${now.met}<small> / 7</small></strong><span>Days goal met</span></div><div><strong>${now.hasanat.toLocaleString()}</strong><span>Hasanat</span></div><div><strong>${duration(now.seconds)}</strong><span>Reading time</span></div></div><p class="muted">${now.ayahs} ayahs this week${before.ayahs?`, ${before.ayahs} the week before`:''}.${grace&&shiftDay(grace,7)>today()?` Grace day used on ${new Date(grace+'T12:00:00Z').toLocaleDateString('en',{weekday:'long',timeZone:'UTC'})}: one missed day a week does not break your streak.`:' One missed day a week will not break your streak.'}</p></section>`;
 }
-// Daily automatic cloud backup through the link code; the newest copy replaces the last.
-async function cloudBackup(force=false){
- const key=syncKey(),last=Number(record('cloud-backup')?.data?.at)||0;
- if(!key||!REMINDER_URL||(!force&&Date.now()-last<20*3600000))return;
- try{
-  const at=Date.now(),{status,data}=await syncCall('/backup/put',{key,at,data:await pack(makeBackup(await store.getAll()))});
-  if(status!==200)throw new Error(data.error||`service error ${status}`);
-  await save('cloud-backup','local',{at},false);if(force){toast('Backed up to the cloud.');render();}
- }catch(e){if(force)toast('Cloud backup failed: '+e.message);}
-}
-async function restoreCloud(){
- try{
-  const {status,data}=await syncCall('/backup/get',{key:syncKey()});
-  if(status!==200||!data.data){toast('No cloud backup found for this link code yet.');return;}
-  const {records:rs,skipped}=readBackup(await unpack(data.data),r=>validRecord(r,quran));
-  if(!confirm(`Restore ${rs.length} items from the cloud backup of ${new Date(data.at).toLocaleString('en',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}? Anything newer on this device is kept.`))return;
-  await store.mergeRemote(rs);azkarDay=null;tasbihDay=null;await refresh();toast(`Restored ${rs.length} items${skipped?`; skipped ${skipped} damaged`:''}.`);
- }catch(e){toast('Could not restore: '+e.message);}
-}
 function weekStrip(st,days){
  return `<div class="calendar ${days===7?'week':''}">${Array.from({length:days},(_,i)=>shiftDay(today(),i-days+1)).map(d=>{const a=st.days[d],done=a&&a.count>=a.goal;return `<div class="calendar-day ${done?'complete':st.graces.includes(d)?'grace':a?'partial':''} ${d===today()?'today':''}" title="${d}: ${a?.count||0} ayahs${st.graces.includes(d)?' · grace day':''}"><span>${new Date(d+'T12:00:00Z').toLocaleDateString('en',{weekday:'short',timeZone:'UTC'}).slice(0,1)}</span><strong>${Number(d.slice(-2))}</strong><small>${done?'✓':a?.count||'·'}</small></div>`;}).join('')}</div>`;
 }
@@ -287,14 +269,15 @@ function preferences(){
  const set=settings(),ready=!!config.firebase?.apiKey;
  return `<section class="page-wrap settings"><button class="text-link back" data-view="profile">${icon('arrow-left')}Profile</button><h1>Settings</h1><section class="panel"><h2>Your reading</h2><div class="setting-row goal-row"><span>Daily goal<small>Ayahs to read each day.</small></span><div class="chips">${[3,5,10,15,20].map(n=>`<button class="chip ${set.goal===n?'on':''}" data-goal="${n}" aria-pressed="${set.goal===n}">${n}</button>`).join('')}<input id="daily-goal" type="number" min="1" max="500" value="${set.goal}" aria-label="Custom daily goal"/></div></div><label class="setting-row"><span>Arabic script</span><select id="script"><option value="indopak" ${set.script==='indopak'?'selected':''}>Indo-Pak</option><option value="uthmani" ${set.script==='uthmani'?'selected':''}>Uthmani</option></select></label><label class="setting-row"><span>Transliteration<small>Arabic sounds in English letters.</small></span><select id="translit"><option value="on" ${set.translit?'selected':''}>Show</option><option value="off" ${set.translit?'':'selected'}>Hide</option></select></label><label class="setting-row"><span>Arabic text size</span><select id="font-size"><option value="30" ${set.fontSize===30?'selected':''}>Comfortable</option><option value="36" ${set.fontSize===36?'selected':''}>Large</option><option value="44" ${set.fontSize===44?'selected':''}>Extra large</option></select></label><label class="setting-row"><span>Appearance</span><select id="theme"><option value="light" ${set.theme==='light'?'selected':''}>Paper</option><option value="dark" ${set.theme==='dark'?'selected':''}>Night</option><option value="auto" ${set.theme==='auto'?'selected':''}>Auto: Night after Maghrib</option></select></label><label class="setting-row"><span>Hijri date adjustment<small>Today: ${esc(hijriLabel(hijriToday()))}. Pakistan is often one day behind Saudi Arabia.</small></span><select id="hijri-offset">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${set.hijriOffset===n?'selected':''}>${n>0?'+':''}${n} day${Math.abs(n)===1?'':'s'}</option>`).join('')}</select></label><label class="setting-row"><span>Reading timezone<small>Used for streaks and reminders.</small></span><select id="timezone">${[...new Set([set.timezone,Intl.DateTimeFormat().resolvedOptions().timeZone,...Intl.supportedValuesOf('timeZone')])].map(z=>`<option ${z===set.timezone?'selected':''}>${esc(z)}</option>`).join('')}</select></label></section>
  ${ready?`<section class="panel"><h2>Safe with you.</h2><p id="account-status">${esc(status.message)}</p><p class="muted">Your reading saves automatically on this device. Sign in once to keep a private cloud copy.</p>${status.user?'<button id="sign-out" class="secondary">Sign out</button>':`<button id="sign-in" class="primary">${icon('cloud')}Sign in with Google</button>`}${!ready?'<p class="setup-note">Cloud sync is not configured on this installation yet. Reading and local saving work now. The repository’s setup guide connects your own free Firebase project.</p>':''}${status.uid?`<p class="setup-note">Account UID for owner setup: <code>${esc(status.uid)}</code>. No data has been shared with this account.</p>`:''}<p id="offline-status" class="muted"></p></section>`:`<section class="panel"><h2>Your progress</h2><p>Saved automatically on this phone. No account or sign-in is needed.</p><p class="muted">It stays through closing the app, locking and restarting your phone. It is lost only if you delete Tilawah from your Home Screen or clear Safari’s website data.</p><p id="offline-status" class="muted"></p></section>`}
- <section class="panel"><h2>Backup & restore</h2><p class="muted">Save everything (your place, hasanat, streaks, reading time, dhikr counts and your own duas) to one file. Keep it in iCloud Drive or Files. If Tilawah is ever deleted, restore it here and nothing is lost.</p><p class="muted">${backupAge()===null?'No backup saved yet.':`Last backup: ${backupAge()===0?'today':backupAge()===1?'yesterday':backupAge()+' days ago'}.`}</p><div class="edit-bar"><button id="backup-save" class="primary">${icon('download-simple')}Save a backup</button><label class="secondary file-button">${icon('upload-simple')}Restore a backup<input id="backup-restore" type="file" accept="application/json,.json" class="sr-only"></label></div><p class="muted">Restoring adds what is missing; anything newer on this device is kept.</p><h3>Automatic cloud backup</h3>${syncKey()?`<p class="muted">${icon('cloud-check')} On: a copy is saved to your reminder service once a day while you use the app, linked to your link code.${record('cloud-backup')?` Last: ${new Date(record('cloud-backup').data.at).toLocaleString('en',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}.`:''}</p><div class="edit-bar"><button class="secondary" id="cloud-now">${icon('cloud-arrow-up')}Back up now</button><button class="secondary" id="cloud-restore">${icon('cloud-arrow-down')}Restore from cloud</button></div>`:`<p class="muted">Create a link code (under “Edit dhikr on your Mac”) to turn on a daily automatic backup. On a new phone, enter the same code and restore from the cloud.</p>`}</section>
+ <section class="panel"><h2>Backup to a file</h2><p class="muted">Save everything (your place, hasanat, streaks, reading time, dhikr counts and your own duas) to one file. Keep it in iCloud Drive or Files. If Tilawah is ever deleted, restore it here and nothing is lost.</p><p class="muted">${backupAge()===null?'No backup saved yet.':`Last backup: ${backupAge()===0?'today':backupAge()===1?'yesterday':backupAge()+' days ago'}.`}</p><div class="edit-bar"><button id="backup-save" class="primary">${icon('download-simple')}Save a backup</button><label class="secondary file-button">${icon('upload-simple')}Restore a backup<input id="backup-restore" type="file" accept="application/json,.json" class="sr-only"></label></div><p class="muted">Restoring adds what is missing; anything newer on this device is kept.</p></section>
  <section class="panel"><h2>Reminders</h2><p class="muted">A notification 20 minutes after each adhan for your after-salah dhikr, and one at bedtime for the before-sleep dhikr. Prayer times come from your location (Karachi method, Hanafi Asr).</p><label class="setting-row"><span>Bedtime</span><input id="bedtime" type="time" value="${esc(reminders()?.bedtime||'22:30')}"/></label><button id="enable-reminders" class="primary">${icon('bell')}${reminders()?'Update location & bedtime':'Turn on reminders'}</button>${reminders()?`<p><button id="test-reminder" class="secondary">${icon('paper-plane-tilt')}Send a test</button> <button id="disable-reminders" class="text-button">Turn off</button></p>`:''}<p id="reminder-status" class="muted"></p>${!REMINDER_URL?'<p class="setup-note">The free reminder service is not connected to this installation yet.</p>':''}</section>
- <section class="panel"><h2>Edit dhikr on your Mac</h2><p class="muted">Link your phone and Mac to keep your dhikr, duas and collections the same on both. Reading progress and counts stay on each device.</p>${syncKey()?`<p>Link code: <code class="sync-code">${syncKey().match(/.{4}/g).join('-')}</code></p><p class="muted">On your Mac, open ${esc(location.origin+base)} → Settings → enter this code. Keep it private: anyone with it can change your dhikr.</p><p><button id="sync-now" class="secondary">${icon('arrows-clockwise')}Sync now</button> <button id="sync-unlink" class="text-button">Unlink this device</button></p>`:`<button id="sync-create" class="primary">${icon('link')}Create a link code</button><form id="sync-link" class="search-field"><input name="code" placeholder="Or enter a code from your other device" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Link code"/><button class="secondary">Link</button></form>`}</section>
+ <section class="panel"><h2>Online sync & backup</h2>${syncKey()?`<p id="sync-line" class="muted">${icon('cloud-check')} ${esc(syncLine())}</p><p class="muted">Everything saves on this phone first and works offline. When you are online it quietly syncs to your own free reminder service, so nothing is lost if the app is deleted and your Mac or a new phone stays in step.</p><p>Recovery code: <code class="sync-code">${syncKey().match(/.{4}/g).join('-')}</code></p><p class="muted">Save this code in Notes or your password manager. On your Mac or a new phone, open ${esc(location.origin+base)} → Settings → enter it below. Keep it private: anyone with it can see and change your data.</p><div class="edit-bar"><button id="sync-copy" class="secondary">${icon('copy')}Copy code</button><button id="sync-now" class="secondary">${icon('arrows-clockwise')}Sync now</button></div>`:`<p class="muted">Online sync is off on this device. Your data is saved only on this phone.</p><button id="sync-create" class="primary">${icon('cloud-check')}Turn on online sync</button>`}
+ <form id="sync-link" class="search-field" onsubmit="event.preventDefault()"><input name="code" placeholder="Use a code from another device" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Recovery code"/><button class="secondary">Link</button></form><p class="muted">Linking combines this device’s data with the other device’s; the newest version of everything wins.</p>${syncKey()?'<button id="sync-unlink" class="text-button">Turn off online sync on this device</button>':''}</section>
  <section class="panel"><h2>Keep Tilawah close.</h2><h3>Install on iPhone</h3><p>Open this address in Safari. Tap <strong>Share → Add to Home Screen → Add</strong>, then open the Tilawah icon. Let the first download finish before going offline.</p>${config.edition==='private'?'':'<h3>Install on Android</h3><p>Open in Chrome. Tap the browser menu → <strong>Add to Home screen</strong> or <strong>Install app</strong>, then confirm.</p>'}<button id="persist" class="secondary">${icon('device-mobile')}Protect offline storage</button><p class="muted">Normal locking, closing and restarting preserve saved data. Clearing website data removes the phone copy; signed-in users can restore synced progress.</p></section><details class="panel"><summary>About Tilawah & content credits</summary><p>Tilawah · تلاوة — Your daily connection with the Quran.</p><p>Free and open source, shared in the spirit of sadaqah jariyah. No ads, tracking, subscriptions or social feeds. Your notes remain private to your configured account.</p><p>Arabic text from <a href="https://tanzil.net">Tanzil</a>, unchanged. Translation by <a href="https://www.clearquran.com">Talal Itani, ClearQuran.com</a>, unchanged. Dataset compiled by <a href="https://github.com/risan/quran-json">Risan Bagja</a>. Amiri Quran font by Khaled Hosny.</p><p><a href="${base}data/LICENSE.txt">Full content licences</a>. App code: MIT. No affiliation with Quranly.</p></details></section>`;
 }
 function go(next){
  if(view==='read'&&next!=='read')endSession();
- if(next==='azkar'){void syncLibrary();loadScripts();}
+ if(next==='azkar')loadScripts();
  if(next==='azkar'){azkarSet=null;editing=false;}
  view=next;render();window.scrollTo(0,0);
 }
@@ -326,8 +309,6 @@ function bind(){
  document.querySelectorAll('[data-delete-item]').forEach(el=>el.onclick=()=>{if(confirm('Delete this dhikr from the collection?'))void changeLibrary(lib=>{const c=lib.collections.find(x=>x.id===azkarSet);c.items=c.items.filter(x=>x.id!==el.dataset.deleteItem);});});
  document.querySelectorAll('[data-sunnah]').forEach(el=>el.onclick=()=>startSession(SUNNAH.find(x=>x.id===el.dataset.sunnah)));
  $('#backup-save')?.addEventListener('click',saveBackup);
- $('#cloud-now')?.addEventListener('click',()=>cloudBackup(true));
- $('#cloud-restore')?.addEventListener('click',restoreCloud);
  $('#set-location')?.addEventListener('click',()=>navigator.geolocation.getCurrentPosition(async p=>{if(await save('coords','local',{lat:Math.round(p.coords.latitude*100)/100,lng:Math.round(p.coords.longitude*100)/100},false))render();},e=>toast(e.code===1?'Location is off for Tilawah. Allow it in iPhone Settings → Privacy → Location Services.':'Could not get your location.'),{timeout:20000,maximumAge:86400000}));
  $('#ramadan-goal')?.addEventListener('click',()=>setGoal(Math.ceil(6236/30)));
  document.querySelectorAll('[data-tasbih]').forEach(el=>el.onclick=()=>{tasbihPick=el.dataset.tasbih;render();});
@@ -336,8 +317,9 @@ function bind(){
  $('#backup-restore')?.addEventListener('change',e=>void restoreBackup(e.target.files[0]));
  $('#sync-create')?.addEventListener('click',createSyncCode);
  $('#sync-link')?.addEventListener('submit',e=>{e.preventDefault();void linkSyncCode(new FormData(e.target).get('code'));});
- $('#sync-now')?.addEventListener('click',()=>syncLibrary(true));
- $('#sync-unlink')?.addEventListener('click',async()=>{if(confirm('Stop syncing this device? Your dhikr stay here.')&&await save('sync','local',{off:true}))render();});
+ $('#sync-now')?.addEventListener('click',()=>runSync(true));
+ $('#sync-copy')?.addEventListener('click',()=>navigator.clipboard.writeText(syncKey().match(/.{4}/g).join('-')).then(()=>toast('Recovery code copied.'),()=>toast('Could not copy; select the code and copy it.')));
+ $('#sync-unlink')?.addEventListener('click',async()=>{if(confirm('Turn off online sync on this device? Your data stays on this phone, but it will no longer be backed up online.')&&await save('sync','local',{off:true}))render();});
  $('#azkar-reset')?.addEventListener('click',()=>{delete azkarCounts()[azkarSet];void saveAzkar();render();window.scrollTo(0,0);});
  document.querySelectorAll('[data-goal]').forEach(el=>el.onclick=()=>setGoal(Number(el.dataset.goal)));
  $('#daily-goal')?.addEventListener('change',e=>setGoal(Number(e.target.value)));
@@ -392,7 +374,7 @@ function saveTime(){const t=elapsed(),add=t-session.saved;if(add<=0)return;sessi
 let wake=null;
 async function keepAwake(){try{if(session&&document.visibilityState==='visible'&&!wake)wake=await navigator.wakeLock?.request('screen');wake?.addEventListener('release',()=>{wake=null;});}catch{}}
 function endSession(){if(!session)return;pause();clearInterval(ticker);session=null;void wake?.release();wake=null;}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){void syncLibrary();void cloudBackup();}if(!session)return;if(document.visibilityState==='hidden')pause();else{session.start=Date.now();void keepAwake();}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void runSync();if(!session)return;if(document.visibilityState==='hidden')pause();else{session.start=Date.now();void keepAwake();}});
 async function nextAyah(){
  if(busy)return;busy=true;
  try{
@@ -434,32 +416,33 @@ async function reminderStatus(){
  try{const {paired}=await reminderCall('/status');el.textContent=paired?'✓ Paired. Reminders will arrive after each salah and at bedtime.':'⚠ Not paired with the reminder service. Tap “Update location & bedtime”.';}
  catch{el.textContent='Could not check reminders (offline?).';}
 }
-async function syncCall(path,body){const res=await fetch(REMINDER_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return {status:res.status,data:await res.json().catch(()=>({}))};}
-async function pushLibrary(){
- const key=syncKey(),doc=libraryDoc();if(!key||!doc||!REMINDER_URL)return;
- try{const {status,data}=await syncCall('/library/put',{key,updatedAt:doc.updatedAt,library:doc.library});if(status===409&&data.library){await saveLibrary(data.library,data.updatedAt,false);toast('Your dhikr changed on another device; showing the latest.');render();}}catch{}
-}
-// Newest copy wins: pull a newer one from the service, or push ours if it is newer.
-async function syncLibrary(manual=false){
- const key=syncKey();if(!key||!REMINDER_URL)return;
+// Online sync: runs in the background after saves, on opening the app, and every couple of minutes; never blocks the UI.
+let syncing=false,syncNote='';
+function syncLine(){const at=record('sync-state')?.data?.at;return syncNote||(at?`On · last synced ${new Date(at).toLocaleString('en',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`:'On · first sync pending');}
+function setSyncNote(text){syncNote=text;const el=$('#sync-line');if(el)el.lastChild.textContent=' '+syncLine();}
+const newKey=()=>{const a='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';return [...crypto.getRandomValues(new Uint8Array(24))].map(x=>a[x&31]).join('');};
+// New installations get a private code automatically unless sync was turned off here.
+async function ensureSync(){if(REMINDER_URL&&!syncKey()&&!record('sync')?.data?.off)await save('sync','local',{key:newKey()},false);}
+async function runSync(manual=false){
+ const key=syncKey();if(!key||!REMINDER_URL||syncing)return;
+ if(!navigator.onLine){setSyncNote('Offline · saved on this phone, will sync when online');if(manual)toast('You are offline. Everything is saved here and will sync later.');return;}
+ syncing=true;setSyncNote('Syncing…');
  try{
-  const {status,data}=await syncCall('/library/get',{key});if(status!==200)throw new Error(data.error||`service error ${status}`);
-  const local=libraryDoc();
-  if(data.library&&data.updatedAt>(local?.updatedAt||0)){await saveLibrary(data.library,data.updatedAt,false);if(['azkar','today','settings'].includes(view))render();}
-  else if(local&&(!data.library||local.updatedAt>data.updatedAt))await pushLibrary();
-  if(manual)toast('Dhikr synced.');
- }catch(e){if(manual)toast('Could not sync: '+e.message);}
+  const st=record('sync-state')?.data,cursor=st?.key===key?st.cursor:0;
+  const {cursor:next,changed}=await syncOnce({store,cursor,isValid:r=>validRecord(r,quran),call:async body=>{const {status,data}=await syncCall('/records/sync',{key,...body});if(status!==200)throw new Error(data.error||`service error ${status}`);return data;}});
+  await store.putRecord('sync-state','local',{key,cursor:next,at:Date.now()});await refresh(false);
+  if(changed.length){if(view!=='azkar')azkarDay=null;if(view!=='tasbih')tasbihDay=null;if(view!=='read'&&!document.querySelector('dialog[open]'))render();}
+  setSyncNote('');if(manual)toast(changed.length?`Synced: ${changed.length} updates from your other devices.`:'Synced. Everything is up to date.');
+ }catch(e){setSyncNote('Sync paused · your data is safe on this phone');if(manual)toast('Could not sync: '+e.message);}
+ finally{syncing=false;}
 }
-async function createSyncCode(){
- const a='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',key=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>a[x&31]).join('');
- if(!await save('sync','local',{key},false))return;
- if(!libraryDoc())await saveLibrary(libraryData(),Date.now(),false);
- await pushLibrary();render();
-}
+async function syncCall(path,body){const res=await fetch(REMINDER_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return {status:res.status,data:await res.json().catch(()=>({}))};}
+async function createSyncCode(){if(await save('sync','local',{key:newKey()},false)){render();void runSync(true);}}
 async function linkSyncCode(code){
  const key=String(code||'').toUpperCase().replace(/[^A-Z2-7]/g,'');
- if(key.length!==24){toast('A link code has 24 letters and numbers.');return;}
- if(await save('sync','local',{key},false)){await syncLibrary(true);render();}
+ if(key.length!==24){toast('A code has 24 letters and numbers.');return;}
+ if(key===syncKey()){toast('This device already uses that code.');return;}
+ if(await save('sync','local',{key},false)){render();await runSync(true);}
 }
 // On iPhone the share sheet offers "Save to Files"; elsewhere the file downloads.
 async function saveBackup(){
@@ -495,7 +478,8 @@ async function start(){
   store=await createStore();records=(await store.getAll()).filter(r=>validRecord(r,quran));
   if(!record('local-defaults')){await store.putRecord('local-defaults','local',{timezone:defaults.timezone});records=(await store.getAll()).filter(r=>validRecord(r,quran));}
   defaults.timezone=record('local-defaults').data.timezone;render();
-  void syncLibrary().then(()=>cloudBackup());
+  void ensureSync().then(()=>runSync());
+  window.addEventListener('online',()=>void runSync());
   const fromNotification=new URLSearchParams(location.hash.slice(1)).get('azkar');if(fromNotification){history.replaceState(null,'',location.pathname);openAzkar(fromNotification);}
   // Firebase is ~500 KB; load it only on installations that configured cloud sync.
   const localOnly={login:()=>Promise.reject(new Error('Cloud sync is not set up on this installation.')),sync:async()=>{},logout:async()=>{}};
@@ -505,7 +489,7 @@ async function start(){
    try{await navigator.serviceWorker.register(base+'sw.js',{scope:base});}catch{toast('Offline download unavailable. Your reading progress is still saved here.');}
    navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.azkar)openAzkar(e.data.azkar);else void offlineStatus();});
   }
-  setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('dialog[open]')){void refresh(view!=='read');void cloud?.sync();}},60000);
+  setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('dialog[open]')){void refresh(view!=='read');void cloud?.sync();if(Date.now()-(record('sync-state')?.data?.at||0)>120000)void runSync();}},60000);
  }catch(error){$('#app').innerHTML=`<main class="loading"><h1>Let’s try again.</h1><p>Tilawah couldn’t open its reading data or storage.</p><p>${esc(error.message)}</p><button onclick="location.reload()">Reload</button></main>`;}
 }
 void start();

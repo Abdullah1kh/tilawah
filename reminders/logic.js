@@ -2,6 +2,7 @@ import {Coordinates,CalculationMethod,PrayerTimes,Madhab} from 'adhan';
 import {dayKey,shiftDay} from '../src/core.js';
 import {hijri,specialDays} from '../src/islamic.js';
 import {sendPush} from './push.js';
+import {LIMITS} from './sync.js';
 
 const AFTER_ADHAN=20*60000,WINDOW=10*60000;
 const PUSH_HOSTS=/^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
@@ -76,9 +77,10 @@ async function library(path,body,env,json){
  if(!LIBRARY_KEY.test(body.key||''))return json({error:'Invalid link code'},400);
  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body.key)));
  const hex=[...digest].map(b=>b.toString(16).padStart(2,'0')).join(''),id='library:'+hex;
- // Daily cloud backup: one compressed copy per link code, replaced each time.
- if(path==='/backup/get')return json(await env.REMINDERS.get('backup:'+hex,'json')||{at:0,data:null});
- if(path==='/backup/put'){if(typeof body.data!=='string'||body.data.length>1800000||!/^[A-Za-z0-9+/=]+$/.test(body.data)||!Number.isFinite(body.at))return json({error:'Invalid backup'},400);await env.REMINDERS.put('backup:'+hex,JSON.stringify({at:body.at,data:body.data}));return json({ok:true});}
+ if(path==='/records/sync'){
+  if(!Number.isInteger(body.since)||body.since<0||!Array.isArray(body.push)||body.push.length>LIMITS.batch)return json({error:'Invalid sync'},400);
+  return json(await env.REMINDERS.sync(hex,body.since,body.push));
+ }
  if(path==='/library/get'){const doc=await env.REMINDERS.get(id,'json');return json(doc||{updatedAt:0,library:null});}
  if(path==='/library/put'){
   const text=JSON.stringify(body.library??null);
@@ -99,7 +101,7 @@ export async function handle(request,env){
  if(request.method!=='POST')return json({error:'Not found'},404);
  let body;try{body=await request.json();}catch{return json({error:'Invalid JSON'},400);}
  const path=new URL(request.url).pathname;
- if(path.startsWith('/library/')||path.startsWith('/backup/'))return library(path,body,env,json);
+ if(path.startsWith('/library/')||path==='/records/sync')return library(path,body,env,json);
  const current=await env.REMINDERS.get('owner','json');
  if(path==='/status')return json({paired:!!current&&!!body.id&&current.id===body.id});
  if(current&&current.id!==body.id)return json({error:'Reminders are already paired with another phone.'},403);
