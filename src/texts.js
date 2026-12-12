@@ -51,7 +51,13 @@ const verifyTransliteration = d => verifySnapshot(
  '7a56b46810745bb0caf13aecc9128312dcc3499e06b1a6ba55a11f99fddccee2',
 );
 const formatTransliteration = rows => rows.map(text => cleanTransliteration(text).replace(/[ʿʾ]/g, "'"));
-export const loadTranslit=()=>translit??=get(TRANSLIT_URL).then(verifyTransliteration)
+async function readTransliteration(){
+ const cache = await caches.open(REMOTE_CACHE);
+ const saved = await cache.match(TRANSLIT_URL);
+ return saved ? saved.json() : get(TRANSLIT_URL);
+}
+
+export const loadTranslit=()=>translit??=readTransliteration().then(verifyTransliteration)
  .then(formatTransliteration).catch(error=>{translit=null;throw error;});
 
 // Both script packs share one copy of the verse-indexed Simple Roman text.

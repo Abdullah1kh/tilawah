@@ -100,9 +100,18 @@ const nowSets=()=>suggestedSets(Date.now(),dayTimes()).map(collection).filter(c=
 const verseText=(i,map)=>i.verses.map(k=>{const [s,a]=k.split(':').map(Number);return map instanceof Map?map.get(k):map[offsets[s-1]+a-1];}).join(' ');
 // Arabic follows the script setting: Quranic duas switch text, others switch font. Transliteration is generated for vowelled Arabic.
 function dhikrText(i,full=true){
- const set=settings(),indo=set.script==='indopak'&&!!indopakText,arabic=indo&&i.verses&&indopakText?verseText(i,indopakText):i.arabic;
+ const set=settings();
+ const indo=set.script==='indopak'&&!!indopakText;
+ const pakVerses=set.script==='paktype'&&i.verses?.map(key=>{
+  const [surah,ayah]=key.split(':').map(Number);
+  const chapter=quran.surahs[surah-1];
+  return chapter&&pakistaniChapter(chapter).chapter?.ayahs[ayah-1];
+ });
+ const pak=Array.isArray(pakVerses)&&pakVerses.length>0&&pakVerses.every(Boolean);
+ const arabic=pak?pakVerses.join(' '):indo&&i.verses?verseText(i,indopakText):i.arabic;
+ const scriptClass=pak?'paktype':indo?'indopak':'';
  const tl=set.duaRoman==='simple'?(i.verses?(translitText?verseText(i,translitText):''):Object.hasOwn(duaRoman,i.arabic)?duaRoman[i.arabic]:''):'';
- return `<p class="arabic ${indo?'indopak':''}" lang="ar" dir="rtl">${esc(arabic)}</p>${tl?`<p class="translit">${esc(tl)}</p>`:''}${i.english?`<p class="translation">${esc(i.english)}</p>`:''}${full&&i.source?`<div class="dhikr-source"><span>${esc(i.source)}</span>${i.reference?`<details><summary>Source</summary><p lang="ar" dir="rtl">${esc(i.reference)}</p></details>`:''}</div>`:''}`;
+ return `<p class="arabic ${scriptClass}" lang="ar" dir="rtl">${esc(arabic)}</p>${tl?`<p class="translit">${esc(tl)}</p>`:''}${i.english?`<p class="translation">${esc(i.english)}</p>`:''}${full&&i.source?`<div class="dhikr-source"><span>${esc(i.source)}</span>${i.reference?`<details><summary>Source</summary><p lang="ar" dir="rtl">${esc(i.reference)}</p></details>`:''}</div>`:''}`;
 }
 function loadScripts(targetView){
  if(settings().script==='indopak'&&!indopakText&&indopakStatus!=='loading'){
@@ -277,7 +286,7 @@ function pakistaniChapter(surah) {
   .then(([chapter]) => Object.assign(state,{status:'ready',chapter}))
   .catch(() => {state.status='unavailable';})
   .finally(() => {
-   if (view==='read' && here().surah===surah.id && settings().script==='paktype') render();
+   if (settings().script==='paktype' && (view==='azkar' || (view==='read' && here().surah===surah.id))) render();
   });
  return state;
 }
