@@ -19,3 +19,5 @@ Amiri Quran Regular by Khaled Hosny, SIL Open Font License 1.1. Source: https://
 ## Verification
 
 Run `node scripts/verify-content.mjs`. Checks all chapter lengths, verse IDs, nonempty strings, total count, and recorded SHA-256 checksums. This verifies dataset integrity/alignment, not scholarly correctness. Consult the source publishers for corrections; never edit scripture to fix display issues.
+
+Simple Roman uses Quran Foundation resource 57, with plain apostrophes for its ayn and hamza markers. Published dua transliterations come from Fitrahive dua-dhikr, commit 326251f2cf995587304bc55facd8322028d209e4. Entries were matched by Arabic letters and are displayed only for the stored Arabic strings. The dataset license is in public/data/fitrahive-LICENSE.txt.
