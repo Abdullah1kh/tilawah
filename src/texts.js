@@ -53,3 +53,23 @@ const verifyTransliteration = d => verifySnapshot(
 const formatTransliteration = rows => rows.map(text => cleanTransliteration(text).replace(/[ʿʾ]/g, "'"));
 export const loadTranslit=()=>translit??=get(TRANSLIT_URL).then(verifyTransliteration)
  .then(formatTransliteration).catch(error=>{translit=null;throw error;});
+
+// Both script packs share one copy of the verse-indexed Simple Roman text.
+export async function downloadTransliteration(){
+ const cache = await caches.open(REMOTE_CACHE);
+ const cached = await cache.match(TRANSLIT_URL);
+ if (cached) {
+  try {
+   const rows = await cached.json().then(verifyTransliteration);
+   translit = Promise.resolve(formatTransliteration(rows));
+   return;
+  } catch {
+   // Replace an incomplete or stale copy with a fresh, verified response.
+  }
+ }
+ const response = await fetch(TRANSLIT_URL + '?tilawah-offline=1', {cache:'reload'});
+ if (!response.ok) throw new Error('Could not download Simple Roman');
+ const rows = await response.clone().json().then(verifyTransliteration);
+ await cache.put(TRANSLIT_URL,response);
+ translit = Promise.resolve(formatTransliteration(rows));
+}
