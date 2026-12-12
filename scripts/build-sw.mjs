@@ -14,6 +14,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key
 self.addEventListener('fetch',event=>{
  const url=new URL(event.request.url);
  // Indo-Pak text, transliteration and font from Quran.com: cache-first so reading works offline after the first load.
+ if(url.searchParams.get('tilawah-offline')==='1')return;
  if(event.request.method==='GET'&&(url.origin==='https://api.quran.com'||url.origin==='https://verses.quran.foundation')){event.respondWith(caches.open('tilawah-remote-v1').then(async cache=>await cache.match(event.request)||fetch(event.request).then(res=>{if(res.ok)void cache.put(event.request,res.clone());return res;})));return;}
  if(event.request.method!=='GET'||url.origin!==self.location.origin||!url.pathname.startsWith(BASE)||url.pathname.startsWith('/__/'))return;
  if(url.pathname===BASE+'config.json'){event.respondWith(fetch(event.request).catch(async()=>await caches.match(event.request)||Response.error()));return;}

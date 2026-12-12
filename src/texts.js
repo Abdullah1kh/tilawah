@@ -1,6 +1,9 @@
 import {cleanTransliteration} from './reading.js';
 // Indo-Pak text and transliteration come from Quran.com's public API on first use; the service worker keeps them offline.
 const API='https://api.quran.com/api/v4/quran';
+const INDOPAK_URL = `${API}/verses/indopak_nastaleeq`;
+const INDOPAK_FONT = 'https://verses.quran.foundation/fonts/quran/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2';
+const REMOTE_CACHE = 'tilawah-remote-v1';
 let indopak,translit;
 async function get(url){const res=await fetch(url);if(!res.ok)throw new Error(`Quran.com ${res.status}`);return res.json();}
 // Pin the source data and its order while allowing changes to API metadata.
@@ -12,10 +15,27 @@ async function verifySnapshot(rows, expected) {
  return rows;
 }
 
-export const loadIndopak=()=>indopak??=get(`${API}/verses/indopak_nastaleeq`).then(d => verifySnapshot(
- d.verses.map(v => [v.verse_key, v.text_indopak_nastaleeq]),
+const verifyIndopak = data => verifySnapshot(
+ data.verses.map(verse => [verse.verse_key, verse.text_indopak_nastaleeq]),
  'e9790e68f83ffdf228f82b5338d6ea58e8523bb30cf571b09f41238df53df2ca',
-)).then(rows => new Map(rows)).catch(e=>{indopak=null;throw e;});
+);
+export const loadIndopak=()=>indopak??=get(INDOPAK_URL).then(verifyIndopak)
+ .then(rows => new Map(rows)).catch(error=>{indopak=null;throw error;});
+
+export async function downloadIndopak(){
+ const cache = await caches.open(REMOTE_CACHE);
+ // Fetch a fresh copy so a bad cached response can be repaired.
+ const [text, font] = await Promise.all([INDOPAK_URL, INDOPAK_FONT].map(url =>
+  fetch(url + '?tilawah-offline=1', {cache:'reload'})));
+ if (!text.ok || !font.ok) throw new Error('Could not download the text and font');
+ const rows = await verifyIndopak(await text.clone().json());
+ const fontBytes = await font.clone().arrayBuffer();
+ const face = new FontFace('IndoPakOfflineCheck', fontBytes);
+ await face.load();
+ await Promise.all([cache.put(INDOPAK_URL,text),cache.put(INDOPAK_FONT,font)]);
+ indopak = Promise.resolve(new Map(rows));
+}
+
 // Resource 57 is listed in Quran order, so the n-th entry is the n-th ayah of the Quran.
 export const loadTranslit=()=>translit??=get(`${API}/translations/57`).then(d => verifySnapshot(
  d.translations.map(t => t.text),
