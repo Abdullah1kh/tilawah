@@ -3,6 +3,7 @@ import {cleanTransliteration} from './reading.js';
 const API='https://api.quran.com/api/v4/quran';
 const INDOPAK_URL = `${API}/verses/indopak_nastaleeq`;
 const INDOPAK_FONT = 'https://verses.quran.foundation/fonts/quran/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2';
+const TRANSLIT_URL = `${API}/translations/57`;
 const REMOTE_CACHE = 'tilawah-remote-v1';
 let indopak,translit;
 async function get(url){const res=await fetch(url);if(!res.ok)throw new Error(`Quran.com ${res.status}`);return res.json();}
@@ -25,19 +26,30 @@ export const loadIndopak=()=>indopak??=get(INDOPAK_URL).then(verifyIndopak)
 export async function downloadIndopak(){
  const cache = await caches.open(REMOTE_CACHE);
  // Fetch a fresh copy so a bad cached response can be repaired.
- const [text, font] = await Promise.all([INDOPAK_URL, INDOPAK_FONT].map(url =>
+ const [text, font, roman] = await Promise.all([INDOPAK_URL, INDOPAK_FONT, TRANSLIT_URL].map(url =>
   fetch(url + '?tilawah-offline=1', {cache:'reload'})));
- if (!text.ok || !font.ok) throw new Error('Could not download the text and font');
- const rows = await verifyIndopak(await text.clone().json());
+ if ([text, font, roman].some(response => !response.ok)) throw new Error('Could not download the offline reading files');
+ const [rows, romanRows] = await Promise.all([
+  text.clone().json().then(verifyIndopak),
+  roman.clone().json().then(verifyTransliteration),
+ ]);
  const fontBytes = await font.clone().arrayBuffer();
  const face = new FontFace('IndoPakOfflineCheck', fontBytes);
  await face.load();
- await Promise.all([cache.put(INDOPAK_URL,text),cache.put(INDOPAK_FONT,font)]);
+ await Promise.all([
+  cache.put(INDOPAK_URL,text),
+  cache.put(INDOPAK_FONT,font),
+  cache.put(TRANSLIT_URL,roman),
+ ]);
  indopak = Promise.resolve(new Map(rows));
+ translit = Promise.resolve(formatTransliteration(romanRows));
 }
 
 // Resource 57 is listed in Quran order, so the n-th entry is the n-th ayah of the Quran.
-export const loadTranslit=()=>translit??=get(`${API}/translations/57`).then(d => verifySnapshot(
+const verifyTransliteration = d => verifySnapshot(
  d.translations.map(t => t.text),
  '7a56b46810745bb0caf13aecc9128312dcc3499e06b1a6ba55a11f99fddccee2',
-)).then(rows => rows.map(text => cleanTransliteration(text).replace(/[ʿʾ]/g, "'"))).catch(e=>{translit=null;throw e;});
+);
+const formatTransliteration = rows => rows.map(text => cleanTransliteration(text).replace(/[ʿʾ]/g, "'"));
+export const loadTranslit=()=>translit??=get(TRANSLIT_URL).then(verifyTransliteration)
+ .then(formatTransliteration).catch(error=>{translit=null;throw error;});
