@@ -178,3 +178,72 @@ a{text-underline-offset:.2em}
  .resume-row,.resume-row:hover .resume-arrow,.read-actions button:active:not(:disabled){transform:none;transition:none}
  .milestone{animation:none}
 }
+
+.library-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.library-header h1{margin:0}
+.library-header .secondary{min-height:44px}
+.library-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--green-soft);border-radius:12px;margin:18px 0 12px}
+.library-tabs button{min-height:44px;border-radius:9px;border:0;color:var(--muted);font-weight:650}
+.library-tabs button.active{background:var(--card);color:var(--green);box-shadow:0 1px 4px #0002}
+.library-tabs button:active,.collection-tile:active,.dua-reader-controls button:active:not(:disabled){transform:scale(.97)}
+.library-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-bottom:14px}
+.library-tools .search-field{margin:0}
+.library-tools .secondary{min-height:46px}
+.collection-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:9px;margin-bottom:16px}
+.collection-tile{position:relative;display:grid;justify-items:start;align-content:start;gap:5px;min-height:118px;padding:12px;border-radius:13px;border:1px solid var(--line);background:var(--card);text-align:start}
+.collection-tile[hidden]{display:none}
+.collection-tile strong{line-height:1.25}
+.collection-tile small{color:var(--muted)}
+.collection-tile .routine-icon{margin-bottom:2px}
+.due-label{position:absolute;inset-inline-end:10px;top:13px;color:var(--green);font-size:.72rem;font-weight:700}
+.dua-session{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin:12px 0 20px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.dua-session p{margin:0 0 4px;font-size:.85rem;font-variant-numeric:tabular-nums}
+.dua-session progress{width:100%;height:7px;accent-color:var(--green)}
+.dua-session .secondary{min-height:44px}
+.dua-focus .dhikr-list{margin-block:0 14px}
+.dua-focus .dhikr{padding:18px 16px;border-block:1px solid var(--line);background:var(--card)}
+.dua-focus .dhikr .arabic{margin-block:0 16px}
+.dua-reader-controls{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;display:grid;grid-template-columns:1fr max-content 1fr;gap:9px;align-items:center;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;font-variant-numeric:tabular-nums}
+.dua-reader-controls button{min-height:46px}
+.dua-reader-controls button:disabled{opacity:.55}
+.content-message{font-size:.84rem;color:var(--muted);margin:8px 0}
+.content-message .text-link{min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.field-error{color:var(--danger,#ab3636)}
+#ayah-reference:has([aria-invalid="true"]){border-color:currentColor;color:var(--danger,#ab3636)}
+.busy-mark{display:inline-block;width:.83em;height:.83em;margin-inline-end:4px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:busy-spin .7s linear infinite}
+@keyframes busy-spin{to{transform:rotate(360deg)}}
+@media(min-width:960px){
+ .quran-browser{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,1.7fr);gap:24px;align-items:start}
+ .quran-shortcuts{grid-column:1;grid-row:1;position:sticky;top:18px}
+ .quran-shortcuts .quran-entry{grid-template-columns:1fr}
+ .quran-index{grid-column:2;grid-row:1}
+ .quran-index .library-tabs{margin-top:0}
+ .dua-reader-controls{bottom:16px}
+}
+@media(max-width:760px){
+ .quran-shortcuts .quran-entry{display:flex;overflow-x:auto;gap:8px;margin-block:10px;scroll-snap-type:x proximity}
+ .quran-shortcuts .quran-entry button{flex:1 0 68%;min-height:54px;scroll-snap-align:start}
+ .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .library-header h1{font-size:clamp(1.5rem,6vw,2rem)}
+}
+@media(max-width:350px){.library-header{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){
+ .busy-mark{animation:none}
+ .library-tabs button:active,.collection-tile:active,.dua-reader-controls button:active:not(:disabled){transform:none}
+}
+
+.today-date{margin-bottom:16px}
+.today-date p{margin:0 0 5px;color:var(--muted);font-size:.81rem}
+.today-date h1{margin:0}
+.today-primary{display:grid;gap:12px}
+.today-primary .reading-home{padding:clamp(16px,3vw,27px)}
+.today-primary .resume-place{border-top:0;padding-top:0}
+.today-actions{display:grid;align-content:start;gap:8px;min-width:0}
+.today-actions .prayer{margin:0;padding:12px 15px}
+.today-actions .prayer h2{font-size:1.05rem;margin:0}
+.today-actions .prayer p{margin:6px 0}
+.today-shortcuts{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+.today-shortcuts button{min-height:44px}
+.read-actions button[aria-disabled="true"]{cursor:wait;opacity:.8}
+.reader-feedback.field-error{color:var(--danger,#ab3636)}
+@media(min-width:960px){.today-primary{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}}

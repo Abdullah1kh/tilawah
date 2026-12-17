@@ -14,13 +14,15 @@ import {nextMilestone,milestone,hasanatOf,hasanatOn,readAyah,step,quranProgress}
 import {downloadIndopak,downloadTransliteration,hasTransliteration,hasIndopakFiles,loadIndopak,loadTranslit} from './texts.js';
 import {transliterate} from './translit.js';
 import duaRoman from './dua-roman.json';
-import {fetchWordRoman,plainSpelling,usesWordRoman} from './word-roman.js';
+import {fetchWordRoman,plainSpelling} from './word-roman.js';
 import {makeBackup,readBackup} from './backup.js';
 import {syncOnce} from './sync.js';
 import {hijri,hijriLabel,specialDays,weekSummary,nextPrayer} from './islamic.js';
 
 const base=import.meta.env.BASE_URL;
 const $=s=>document.querySelector(s);
+const allowsMotion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let collectionQuery='',duaIndex=null,pakFontStatus='idle',romanStatus='idle';
 const readingIcons={
  x:'M6 6l12 12M18 6 6 18',
  'arrow-left':'M20 12H4m7-7-7 7 7 7',
@@ -131,28 +133,45 @@ const nowSets=()=>suggestedSets(Date.now(),dayTimes()).map(collection).filter(c=
 const verseText=(i,map)=>i.verses.map(k=>{const [s,a]=k.split(':').map(Number);return map instanceof Map?map.get(k):map[offsets[s-1]+a-1];}).join(' ');
 // Both word-based views share one request per ayah.
 const romanWords=new Map();
-function wordRoman(keys,mode){
+function quranRoman(keys,mode){
+ if(mode==='off')return '';
+ const plain=translitText?keys.map(key=>{
+  const [surah,ayah]=key.split(':').map(Number);
+  return translitText[offsets[surah-1]+ayah-1];
+ }).join(' '):'';
+ if(mode==='simple')return plain?`<p class="translit">${esc(plain)}</p>`:romanNotice();
+ return wordRoman(keys,mode,plain);
+}
+function romanNotice(){
+ return romanStatus==='failed'
+  ?`<p class="content-message">Roman text could not load. <button class="text-link" data-retry-roman>Retry</button></p>`
+  :'<p class="content-message" role="status"><span class="busy-mark"></span> Loading Roman text…</p>';
+}
+function wordRoman(keys,mode,fallback){
  const entries=keys.map(key=>{
   if(!romanWords.has(key)){
    const entry={};
    romanWords.set(key,entry);
    fetchWordRoman(key).then(words=>{entry.words=words;},()=>{entry.failed=true;})
-    .finally(()=>{if(view==='read'||view==='azkar')render();});
+    .finally(()=>{if((view==='read'||view==='azkar'&&azkarSet)&&!$('dialog[open]'))render();});
   }
   return romanWords.get(key);
  });
- if(entries.some(entry=>entry.failed))return '<p class="muted">Word transliteration is unavailable. Reopen online to load it.</p>';
- if(entries.some(entry=>!entry.words))return '<p class="muted" role="status">Loading word transliteration…</p>';
+ if(entries.some(entry=>entry.failed)){
+  if(fallback)return `<p class="translit">${esc(fallback)}</p><p class="content-message">Showing offline Simple Roman. <button class="text-link" data-retry-roman>Retry word text</button></p>`;
+  return romanNotice();
+ }
+ if(entries.some(entry=>!entry.words))return '<p class="content-message" role="status"><span class="busy-mark"></span> Loading word transliteration…</p>';
  return entries.map(({words})=>mode==='plain'
   ?`<p class="translit">${esc(words.map(plainSpelling).join(' '))}</p>`
-  :`<ol class="roman-words" aria-label="Transliteration, word by word">${words.map(word=>`<li>${esc(plainSpelling(word))}</li>`).join('')}</ol>`).join('');
+  :`<ol class="roman-words" aria-label="Transliteration, word by word">${words.map(word=>`<li>${esc(word)}</li>`).join('')}</ol>`).join('');
 }
 function retryWordRoman(){
  for(const [key,entry] of romanWords)if(entry.failed)romanWords.delete(key);
 }
 function dhikrText(i,full=true){
  const set=settings();
- const indo=set.script==='indopak'&&!!indopakText;
+ const indo=set.script==='indopak'&&(i.verses?!!indopakText:document.fonts.check('36px IndoPak','بِسْمِ'));
  const pakChapters=set.script==='paktype'&&i.verses?.map(key=>{
   const [surah,ayah]=key.split(':').map(Number);
   return {state:pakistaniChapter(quran.surahs[surah-1]),ayah};
@@ -162,12 +181,12 @@ function dhikrText(i,full=true){
  const unavailable=i.verses&&!loading&&((pakChapters&&!pakVerses.every(Boolean))||(set.script==='indopak'&&!indo));
  const pak=Array.isArray(pakVerses)&&pakVerses.length>0&&pakVerses.every(Boolean);
  const arabic=pak?pakVerses.join(' '):i.verses?(indo?verseText(i,indopakText):i.verses.map(key=>{const [s,a]=key.split(':').map(Number);return quran.surahs[s-1].verses[a-1].arabic;}).join(' ')):i.arabic;
- const scriptClass=pak?'paktype':indo?'indopak':'';
- const tl=set.duaRoman==='off'?'':i.verses
-  ?set.duaRoman==='simple'&&translitText?verseText(i,translitText):''
-  :Object.hasOwn(duaRoman,i.arabic)?duaRoman[i.arabic]:'';
- const words=i.verses&&usesWordRoman(set.duaRoman)?wordRoman(i.verses,set.duaRoman):'';
- return `${i.instruction?`<p class="muted">${esc(i.instruction)}</p>`:''}${loading?'<p class="muted" role="status">Loading selected Quran script…</p>':`${unavailable?'<p class="muted">Showing Uthmani Quran text. Check your offline pack in Settings.</p>':''}<p class="arabic ${scriptClass}" lang="ar" dir="rtl">${esc(arabic)}</p>`}${words||(tl?`<p class="translit">${esc(tl)}</p>`:'')}${full&&set.duaRoman!=='off'&&!words&&!tl&&!loading?'<p class="muted">Simple Roman unavailable for this entry.</p>':''}${i.english?`<p class="translation">${esc(i.english)}</p>`:''}${full&&i.source?`<div class="dhikr-source"><span>${typeof i.sourceUrl==='string'&&/^https:\/\/sunnah\.com\/[a-z]+:[0-9]+[a-z]?$/.test(i.sourceUrl)?`<a href="${esc(i.sourceUrl)}" rel="noopener" target="_blank">${esc(i.source)}</a>`:esc(i.source)}</span>${i.reference?`<details><summary>Source</summary><p lang="ar" dir="rtl">${esc(i.reference)}</p></details>`:''}</div>`:''}`;
+ const scriptClass=pak||(!i.verses&&set.script==='paktype'&&pakFontStatus==='ready')?'paktype':indo?'indopak':'';
+ const latin=i.roman||duaRoman[i.arabic]||'';
+ const roman=i.verses?quranRoman(i.verses,set.duaRoman)
+  :set.duaRoman==='off'?'':latin?`<p class="translit">${esc(latin)}</p>`
+  :full&&i.arabic?`<p class="content-message">${i.custom?'Add Roman spelling in Edit.':'Roman spelling unavailable for this wording.'}</p>`:'';
+ return `${i.instruction?`<p class="muted">${esc(i.instruction)}</p>`:''}${loading?'<p class="muted" role="status">Loading selected Quran script…</p>':`${unavailable?'<p class="muted">Showing Uthmani Quran text. Check your offline pack in Settings.</p>':''}<p class="arabic ${scriptClass}" lang="ar" dir="rtl">${esc(arabic)}</p>`}${roman}${i.english?`<p class="translation">${esc(i.english)}</p>`:''}${full&&i.source?`<div class="dhikr-source"><span>${typeof i.sourceUrl==='string'&&/^https:\/\/sunnah\.com\/[a-z]+:[0-9]+[a-z]?$/.test(i.sourceUrl)?`<a href="${esc(i.sourceUrl)}" rel="noopener" target="_blank">${esc(i.source)}</a>`:esc(i.source)}</span>${i.reference?`<details><summary>Source</summary><p lang="ar" dir="rtl">${esc(i.reference)}</p></details>`:''}</div>`:''}`;
 }
 function loadScripts(targetView){
  if(settings().script==='indopak'&&!indopakText&&indopakStatus!=='loading'){
@@ -179,18 +198,35 @@ function loadScripts(targetView){
     indopakStatus='ready';
    })
    .catch(()=>{indopakStatus='unavailable';})
-   .then(()=>{if(['azkar','read'].includes(view))render();});
+   .then(()=>{if((view==='read'||view==='azkar'&&azkarSet)&&!$('dialog[open]'))render();});
  }
- if((targetView==='read'?settings().quranRoman:settings().duaRoman)==='simple'&&!translitText)loadTranslit().then(t=>{translitText=t;if(['azkar','read'].includes(view))render();},()=>{});
+ const set=settings();
+ if(targetView==='azkar'&&set.script==='paktype'&&pakFontStatus!=='loading'&&pakFontStatus!=='ready'){
+  pakFontStatus='loading';
+  loadPakistaniFont().then(()=>{pakFontStatus='ready';},()=>{pakFontStatus='failed';})
+   .then(()=>{if(view==='azkar'&&azkarSet&&!$('dialog[open]'))render();});
+ }
+ const mode=targetView==='read'?set.quranRoman:set.duaRoman;
+ if(mode!=='off'&&!translitText&&romanStatus!=='loading'){
+  romanStatus='loading';
+  loadTranslit().then(t=>{translitText=t;romanStatus='ready';},()=>{romanStatus='failed';})
+   .then(()=>{if((view==='read'||view==='azkar'&&azkarSet)&&!$('dialog[open]'))render();});
+ }
 }
 function azkarPage(){
  const counts=azkarCounts(),all=collections(),now=nowSets().map(c=>c.id);
  if(!azkarSet){
   const list=all.filter(c=>c.group===dhikrGroup&&!c.hidden),hiddenCols=all.filter(c=>c.group===dhikrGroup&&c.hidden);
-  return `<section class="page-wrap"><h1>${dhikrGroup==='dua'?'Duas':'Dhikr'}</h1><button class="panel azkar-card" data-view="tasbih"><span class="surah-number">${icon('hand-tap')}</span><span class="surah-row-title"><strong>Tasbih counter</strong><small>SubhanAllah 33 · Alhamdulillah 33 · Allahu Akbar 34 and more</small></span>${icon('arrow-right')}</button><div class="tabs" role="tablist">${[['dhikr','Dhikr'],['dua','Duas']].map(([id,l])=>`<button type="button" role="tab" aria-selected="${dhikrGroup===id}" data-group="${id}" class="${dhikrGroup===id?'active':''}">${l}</button>`).join('')}</div>
-  <div class="surah-list">${list.map(full=>{const s=shown(full),d=doneCount(counts,s);return `<button class="surah-row" data-azkar="${s.id}"><span class="surah-number">${icon(setIcons[s.id]||'list-heart')}</span><span class="surah-row-title"><strong>${esc(s.title)}</strong><small>${!s.items.length?'Empty':d===s.items.length?'Complete today':`${d} of ${s.items.length} done today`}${now.includes(s.id)?' · now':''}</small></span>${icon('caret-right')}</button>`;}).join('')}</div>
+  return `<section class="page-wrap collection-library"><header class="library-header"><h1>Dhikr &amp; Duas</h1><button class="secondary" id="new-collection">${icon('plus')} New collection</button></header>
+  <div class="tabs library-tabs" role="group" aria-label="Collection type">${[['dhikr','Dhikr'],['dua','Duas']].map(([id,label])=>`<button type="button" aria-pressed="${dhikrGroup===id}" data-group="${id}" class="${dhikrGroup===id?'active':''}">${label}</button>`).join('')}</div>
+  <div class="library-tools"><label class="search-field">${icon('magnifying-glass')}<input id="collection-search" type="search" aria-label="Find a collection" placeholder="Find a collection" value="${esc(collectionQuery)}"></label><button class="secondary" data-view="tasbih">${icon('hand-tap')} Tasbih</button></div>
+  <section aria-label="Collections" class="collection-grid">${list.map(full=>{
+   const c=shown(full),done=doneCount(counts,c),title=c.title.toLowerCase(),due=now.includes(c.id);
+   return `<button class="collection-tile" data-azkar="${esc(c.id)}" data-collection-title="${esc(title)}" ${title.includes(collectionQuery.toLowerCase().trim())?'':'hidden'}><span class="routine-icon">${icon(setIcons[c.id]||'list-heart')}</span>${due?'<span class="due-label">Now</span>':''}<strong>${esc(c.title)}</strong><small>${c.items.length?done===c.items.length?'Complete today':`${done} of ${c.items.length} complete`:'Empty collection'}</small></button>`;
+  }).join('')}</section>
+  <p id="collection-empty" class="content-message" role="status" ${list.some(c=>c.title.toLowerCase().includes(collectionQuery.toLowerCase().trim()))?'hidden':''}>No collections match.</p>
   ${hiddenCols.length?`<details class="panel"><summary>Hidden sections (${hiddenCols.length})</summary><div class="surah-list">${hiddenCols.map(c=>`<button class="surah-row" data-azkar="${c.id}"><span class="surah-number">${icon('eye-slash')}</span><span class="surah-row-title"><strong>${esc(c.title)}</strong><small>Hidden · open to show it again</small></span></button>`).join('')}</div></details>`:''}
-  <button class="secondary" id="new-collection">${icon('plus')}New collection</button><p class="muted">Built-in text from <a href="${azkar.source.url}" target="_blank" rel="noopener">${esc(azkar.source.name)}</a> and the Quran. Add your own in any collection.</p></section>`;
+  <p class="muted">Built-in text from <a href="${azkar.source.url}" target="_blank" rel="noopener">${esc(azkar.source.name)}</a> and the Quran. Add your own in any collection.</p></section>`;
  }
  const full=collection(azkarSet);
  if(!full){azkarSet=null;return azkarPage();}
@@ -199,24 +235,40 @@ function azkarPage(){
  if(editing)return `<section class="page-wrap azkar">${head}<p class="muted">Add your own, edit the text or count, hide what you don’t read, or delete. Changes save straight away${syncKey()?' and sync to your linked devices':''}.</p>
  <div class="edit-bar"><button class="primary" data-edit-item="">${icon('plus')}Add dhikr</button><button class="secondary" id="rename-collection">${icon('textbox')}Rename</button><button class="secondary" id="hide-collection">${icon(full.hidden?'eye':'eye-slash')}${full.hidden?'Show section':'Hide section'}</button>${builtIn?`<button class="secondary" id="restore-collection">${icon('arrow-counter-clockwise')}Restore original</button>`:''}<button class="secondary danger" id="delete-collection">${icon('trash')}Delete</button></div>
  <ol class="dhikr-list">${full.items.map(i=>`<li class="dhikr choosing ${i.hidden?'off':''}">${dhikrText(i,false)}<p class="muted">${i.repeat}× ${i.source?'· '+esc(i.source):''}${i.custom?' · yours':''}</p><div class="item-actions"><button class="secondary" data-edit-item="${esc(i.id)}">${icon('pencil-simple')}Edit</button><button class="secondary" data-hide-item="${esc(i.id)}">${icon(i.hidden?'eye':'eye-slash')}${i.hidden?'Show':'Hide'}</button><button class="secondary danger" data-delete-item="${esc(i.id)}" aria-label="Delete">${icon('trash')}</button></div></li>`).join('')}</ol></section>`;
- return `<section class="page-wrap azkar">${head}<p class="muted"><strong id="azkar-done">${doneCount(counts,s)}</strong> of ${s.items.length} done today · tap a dhikr each time you say it.</p>${s.note?`<p class="muted">${esc(s.note)}</p>`:''}
- ${s.items.length?`<ol class="dhikr-list">${s.items.map((i,index)=>{const n=Math.min(Number(c[i.id])||0,i.repeat);return `<li class="dhikr ${n>=i.repeat?'done':''}" data-dhikr="${esc(i.id)}">${dhikrText(i)}<button class="counter" aria-label="Count dhikr ${index+1} of ${s.items.length}">${icon('check')}<span>${n} / ${i.repeat}</span></button></li>`;}).join('')}</ol>
+ const total=s.items.length,done=doneCount(counts,s),focused=duaIndex!==null;
+ const index=Math.min(duaIndex??0,Math.max(0,total-1));
+ const visible=focused?s.items.slice(index,index+1):s.items;
+ return `<section class="page-wrap azkar ${focused?'dua-focus':''}">${head}
+ <div class="dua-session"><div><p><strong id="azkar-done">${done}</strong> of ${total} done today</p><progress id="dua-progress" max="${total||1}" value="${done}" aria-label="Collection progress"></progress></div>
+ ${total?`<button class="secondary" id="dua-layout">${focused?'Show list':'Read one at a time'}</button>`:''}</div>
+ ${s.note?`<p class="muted">${esc(s.note)}</p>`:''}
+ ${total?`<ol class="dhikr-list" start="${index+1}">${visible.map((i,offset)=>{
+  const n=Math.min(Number(c[i.id])||0,i.repeat);
+  return `<li class="dhikr ${n>=i.repeat?'done':''}" data-dhikr="${esc(i.id)}">${dhikrText(i)}<button class="counter" aria-label="Count recitation ${index+offset+1} of ${total}">${icon('check')}<span>${n} / ${i.repeat}</span></button></li>`;
+ }).join('')}</ol>
+ ${focused?`<nav class="dua-reader-controls" aria-label="Collection navigation"><button class="secondary" data-dua-step="-1" ${index===0?'disabled':''}>${icon('arrow-left')} Previous</button><span>${index+1} / ${total}</span><button class="primary" data-dua-step="1" ${index===total-1?'disabled':''}>Next ${icon('arrow-right')}</button></nav>`:''}
  <button class="secondary" id="azkar-reset">${icon('arrow-counter-clockwise')}Start again</button>`:`<div class="empty-state">${icon(setIcons[s.id]||'list-heart')}<h2>Nothing here yet.</h2><p>Tap Edit to add your own dhikr or dua.</p></div>`}</section>`;
 }
-function openAzkar(id){retryWordRoman();clearUnavailableChapters();if(view==='read')endSession();loadScripts('azkar');if(id&&!collection(id))id=null;azkarSet=id;editing=false;view='azkar';render();window.scrollTo(0,0);}
+
+function openAzkar(id){retryWordRoman();clearUnavailableChapters();if(view==='read')endSession();loadScripts('azkar');if(id&&!collection(id))id=null;azkarSet=id;editing=false;view='azkar';
+ const selected=id&&collection(id);
+ if(selected)dhikrGroup=selected.group;
+ const pending=selected?shown(selected).items.findIndex(i=>(azkarCounts()[id]?.[i.id]||0)<i.repeat):-1;
+ duaIndex=selected?.group==='dua'?Math.max(0,pending):null;
+ render();$('#main').focus({preventScroll:true});window.scrollTo(0,0);}
 function tapDhikr(li){
  if(getSelection().toString())return;
  const s=shown(collection(azkarSet)),item=s.items.find(i=>i.id===li.dataset.dhikr),was=li.classList.contains('done');
  const previous=Number(azkarCounts()[s.id]?.[item.id])||0;
  const n=countDhikr(azkarCounts(),s.id,item);
  li.querySelector('.counter span').textContent=`${n} / ${item.repeat}`;
- if(n>=item.repeat&&!was){li.classList.add('done');$('#azkar-done').textContent=doneCount(azkarCounts(),s);li.nextElementSibling?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}
+ if(n>=item.repeat&&!was){li.classList.add('done');const done=doneCount(azkarCounts(),s);$('#azkar-done').textContent=done;$('#dua-progress').value=done;li.nextElementSibling?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}
  if(n!==previous)void saveDhikrAction(s.id,item.id);
 }
 // One dialog for adding or editing a dhikr; Arabic can be pasted as-is.
 function editItem(itemId){
  const item=itemId?collection(azkarSet).items.find(i=>i.id===itemId):{repeat:1},d=$('#move-dialog');
- d.innerHTML=`<h2 id="move-heading">${itemId?'Edit dhikr':'Add dhikr'}</h2><form id="item-form" class="item-form"><label>Arabic<textarea name="arabic" dir="rtl" lang="ar" rows="4" placeholder="Paste or type the Arabic">${esc(item.arabic||'')}</textarea></label><label>Translation or note<textarea name="english" rows="3">${esc(item.english||'')}</textarea></label><div class="range"><label>Times to say<input name="repeat" type="number" min="1" max="1000" inputmode="numeric" value="${item.repeat}"/></label><label>Source (optional)<input name="source" value="${esc(item.source||'')}" placeholder="e.g. Bukhari 6306"/></label></div><div class="dialog-actions"><button type="button" class="secondary" id="item-cancel">Cancel</button><button class="primary">Save</button></div></form>`;
+ d.innerHTML=`<h2 id="move-heading">${itemId?'Edit dhikr':'Add dhikr'}</h2><form id="item-form" class="item-form"><label>Arabic<textarea name="arabic" dir="rtl" lang="ar" rows="4" placeholder="Paste or type the Arabic">${esc(item.arabic||'')}</textarea></label><label>Roman spelling (optional)<textarea name="roman" maxlength="5000" rows="2">${esc(item.roman||'')}</textarea></label><label>Translation or note<textarea name="english" rows="3">${esc(item.english||'')}</textarea></label><div class="range"><label>Times to say<input name="repeat" type="number" min="1" max="1000" inputmode="numeric" value="${item.repeat}"/></label><label>Source (optional)<input name="source" value="${esc(item.source||'')}" placeholder="e.g. Bukhari 6306"/></label></div><div class="dialog-actions"><button type="button" class="secondary" id="item-cancel">Cancel</button><button class="primary">Save</button></div></form>`;
  $('#item-cancel').onclick=()=>d.close();
  $('#item-form').onsubmit=async e=>{e.preventDefault();const lib=libraryData();try{upsertItem(lib,azkarSet,Object.fromEntries(new FormData(e.target)),itemId||undefined);}catch(err){toast(err.message);return;}d.close();if(await saveLibrary(lib))render();};
  d.showModal();
@@ -347,25 +399,26 @@ function todayPage(){
   return `<button class="routine-row" data-azkar="${esc(set.id)}"><span class="routine-icon">${icon(setIcons[set.id]||'list-heart')}</span><span><strong>${esc(set.title)}</strong><small>${done===set.items.length?'Complete':`${done} of ${set.items.length} complete`}</small></span>${icon('arrow-right')}</button>`;
  }).join('');
  return `<section class="page-wrap today">
- <div class="reading-home"><header class="today-heading"><p>${esc(date)} <span>·</span> ${esc(hijriLabel(hijriToday()))}</p><h1>Assalamu alaikum.</h1></header>
- <div class="resume-place"><div><h2>${esc(surah.englishName)}</h2><p>Ayah ${p.ayah} · Para ${juzOf(p.surah,p.ayah)}</p></div><span class="resume-script" lang="ar" dir="rtl">${esc(surah.name)}</span></div>
+ <header class="today-heading today-date"><p>${esc(date)} <span>·</span> ${esc(hijriLabel(hijriToday()))}</p><h1>Assalamu alaikum.</h1></header>
+ <div class="today-primary"><div class="reading-home"><div class="resume-place"><div><h2>${esc(surah.englishName)}</h2><p>Ayah ${p.ayah} · Para ${juzOf(p.surah,p.ayah)}</p></div><span class="resume-script" lang="ar" dir="rtl">${esc(surah.name)}</span></div>
  ${todayGoal()}
  <button class="resume-row" data-start-reading><strong>${fresh?'Start reading':'Continue reading'}</strong><span class="resume-arrow">${icon('arrow-right')}</span></button></div>
- <div class="daily-layout"><section class="daily-routines" aria-labelledby="routines-heading"><div class="section-heading"><h2 id="routines-heading">Your routine</h2><button class="text-link" data-view="azkar">All dhikr ${icon('arrow-right')}</button></div>${routines||'<p class="muted">Open Dhikr to choose a collection.</p>'}${prayerCard()}</section>
+ <aside class="today-actions" aria-label="Daily shortcuts">${prayerCard()}<div class="today-shortcuts"><button class="secondary" data-view="quran">${icon('book-open')} Browse Quran</button><button class="secondary" data-view="tasbih">${icon('hand-tap')} Tasbih</button></div></aside></div>
+ <div class="daily-layout"><section class="daily-routines" aria-labelledby="routines-heading"><div class="section-heading"><h2 id="routines-heading">Your routine</h2><button class="text-link" data-view="azkar">All dhikr ${icon('arrow-right')}</button></div>${routines||'<p class="muted">Open Dhikr to choose a collection.</p>'}</section>
  <section class="daily-week" aria-labelledby="week-heading"><div class="section-heading"><h2 id="week-heading">Last 7 days</h2><button class="text-link" data-view="profile">View profile ${icon('arrow-right')}</button></div>${weekStrip(stats(),7)}<p class="muted">A filled day means you reached your goal.</p></section></div>
  ${ramadanCard()}${specialCards()}${sunnahCards()}</section>`;
 }
 function quranPage(){
  const s=quran.surahs[pickSurah-1],tabs=[['surah','Surah'],['para','Para'],['ayah','Ayah']];
  return `<section class="page-wrap"><h1>Quran</h1>
- <form id="ayah-reference" class="search-field"><input name="reference" aria-label="Surah and ayah" placeholder="Go to ayah, e.g. 2:255" required/><button class="primary">Go</button></form>
+ <div class="quran-browser"><aside class="quran-shortcuts"><form id="ayah-reference" class="search-field" novalidate><input name="reference" aria-label="Surah and ayah" placeholder="Go to ayah, e.g. 2:255" aria-describedby="ayah-error" required/><button class="primary">Go</button></form><p id="ayah-error" class="content-message field-error" role="status" hidden></p>
  <div class="quran-entry"><button class="secondary academy-entry" data-start-reading>${icon('play')}<span><strong>Resume reading</strong><small>${esc(place(position()))}</small></span>${icon('arrow-right')}</button>
- <button class="secondary academy-entry" data-view="academy">${icon('book-open')}<span><strong>Colour Tajweed</strong><small>Her Quran Academy · 15-line Indo-Pak</small></span>${icon('arrow-right')}</button></div>
- <div class="tabs" role="tablist" aria-label="Choose where to read">${tabs.map(([id,label])=>`<button type="button" role="tab" aria-selected="${pickTab===id}" data-pick="${id}" class="${pickTab===id?'active':''}">${label}</button>`).join('')}</div>
+ <button class="secondary academy-entry" data-view="academy">${icon('book-open')}<span><strong>Colour Tajweed</strong><small>Her Quran Academy · 15-line Indo-Pak</small></span>${icon('arrow-right')}</button></div></aside>
+ <div class="quran-index"><div class="tabs library-tabs" role="group" aria-label="Choose where to read">${tabs.map(([id,label])=>`<button type="button" aria-pressed="${pickTab===id}" data-pick="${id}" class="${pickTab===id?'active':''}">${label}</button>`).join('')}</div>
  ${pickTab==='surah'?`<label class="search-field">${icon('magnifying-glass')}<input id="surah-search" placeholder="Search surahs" aria-label="Search surahs"/></label><div class="surah-list">${quran.surahs.map(x=>`<button class="surah-row" data-place="${x.id}:1" data-find="${esc(`${x.id} ${x.englishName} ${x.meaning} ${x.name}`.toLowerCase())}"><span class="surah-number">${x.id}</span><span class="surah-row-title"><strong>${esc(x.englishName)}</strong><small>${esc(x.meaning||'')} · ${x.verses.length} ayahs</small></span><span class="surah-row-arabic" lang="ar" dir="rtl">${esc(x.name)}</span></button>`).join('')}</div>`
  :pickTab==='para'?`<div class="surah-list">${juzStarts.map(j=>`<button class="surah-row" data-place="${j.surah}:${j.ayah}"><span class="surah-number">${j.id}</span><span class="surah-row-title"><strong>Para ${j.id}</strong><small>Begins ${esc(quran.surahs[j.surah-1].englishName)} ${j.surah}:${j.ayah}</small></span></button>`).join('')}</div>`
  :`<label class="setting-row"><span>Surah</span><select id="ayah-surah">${quran.surahs.map(x=>`<option value="${x.id}" ${x.id===pickSurah?'selected':''}>${x.id}. ${esc(x.englishName)}</option>`).join('')}</select></label><div class="ayah-grid">${s.verses.map((_,i)=>`<button data-place="${s.id}:${i+1}" aria-label="Ayah ${i+1}">${i+1}</button>`).join('')}</div>`}
- </section>`;
+ </div></div></section>`;
 }
 const here=()=>session?.detour?{surah:session.detour.at[0],ayah:session.detour.at[1]}:position();
 const pakistaniChapters = new Map();
@@ -377,7 +430,7 @@ function pakistaniChapter(surah) {
   .then(([chapter]) => Object.assign(state,{status:'ready',chapter}))
   .catch(() => {state.status='unavailable';})
   .finally(() => {
-   if (settings().script==='paktype' && (view==='azkar' || (view==='read' && here().surah===surah.id))) render();
+   if(settings().script==='paktype'&&!$('dialog[open]')&&(view==='azkar'&&azkarSet||view==='read'&&here().surah===surah.id))render();
   });
  return state;
 }
@@ -386,7 +439,7 @@ function clearUnavailableChapters(){
 }
 function readerPage(){
  const p=here(),dt=session?.detour,s=quran.surahs[p.surah-1],v=s.verses[p.ayah-1],key=`${p.surah}:${p.ayah}`,set=settings(),g=goal(),n=todayCount(),t=elapsed();
- const indo=set.script==='indopak'&&indopakText?.get(key),tl=set.quranRoman==='simple'&&translitText?.[offsets[p.surah-1]+p.ayah-1];
+ const indo=set.script==='indopak'&&indopakText?.get(key);
  const pak=set.script==='paktype'?pakistaniChapter(s):null;
  const pakText=pak?.chapter?.ayahs[p.ayah-1];
  const scriptClass=pakText?'paktype':indo?'indopak':'';
@@ -395,12 +448,12 @@ function readerPage(){
  const counted=records.some(r=>r.id===`event:${today()}:${key}`),now=Date.now(),b=session?.banner?.until>now&&session.banner,feedback=session?.feedback;
  return `<div class="reader-toolbar"><div class="read-top"><button id="read-done" class="done-button">${icon('x')}<span>Done</span></button><div class="timer" role="timer" aria-label="Reading time"><strong id="timer">${clock(t)}</strong><small id="next-milestone">Next: ${Math.round(nextMilestone(t)/60)} min</small></div><div class="goal-chip"><small>Daily goal</small><strong>${n} / ${g}</strong></div></div>
  <progress class="reader-progress" max="${g}" value="${Math.min(n,g)}" aria-label="Daily ayah goal"></progress>
- <p class="reader-feedback ${feedback?.goal?'goal-reached':''}">${feedback?.credited?hasanatIcon():icon(feedback?'check-circle':'book-open')}<span>${feedback?esc(feedback.text):n>=g?'Daily goal reached':`${g-n} ${g-n===1?'ayah':'ayahs'} to your goal`}</span></p></div>
+ <p class="reader-feedback ${feedback?.error?'field-error':feedback?.goal?'goal-reached':''}">${feedback?.credited?hasanatIcon():icon(feedback&&!feedback.error?'check-circle':'book-open')}<span>${feedback?esc(feedback.text):n>=g?'Daily goal reached':`${g-n} ${g-n===1?'ayah':'ayahs'} to your goal`}</span></p></div>
  <div id="milestone" class="milestone" role="status" aria-live="polite" ${b?'':'hidden'}>${b?`${icon(b.icon)}<span><strong>${esc(b.text)}</strong><small>${esc(b.sub)}</small></span>`:''}</div>
  <article class="ayah-view"><header class="ayah-heading"><p class="ayah-reference">${dt?`${esc(dt.title)} · `:''}${esc(s.englishName)} · ${key} · Para ${juzOf(p.surah,p.ayah)}</p><button id="reader-translation" class="text-link" type="button" aria-pressed="${session?.showTranslation!==false}" aria-controls="reader-translation-text">Translation</button></header>${!loading&&p.ayah===1&&bismillah?`<p class="bismillah ${pakText?'paktype':''}" lang="ar" dir="rtl">${esc(bismillah)}</p>`:''}
  ${set.script==='indopak'&&!indo?`<p class="muted" role="status">${indopakStatus==='loading'?'Loading Pakistani Nastaleeq…':'Showing Uthmani. Reopen the reader online to load the Pakistani script.'}</p>`:''}
  ${pak&&!pakText?`<p class="muted" role="status">${pak.status==='loading'?'Loading PakType…':'Showing Uthmani. Download PakType in Settings to read it offline.'}</p>`:''}
- ${loading?'':`<div class="verse-paper"><p class="arabic ${scriptClass}" lang="ar" dir="rtl">${esc(pakText||indo||v.arabic)}</p></div>`}${tl?`<p class="translit">${esc(tl)}</p>`:''}${usesWordRoman(set.quranRoman)?wordRoman([key],set.quranRoman):''}<p id="reader-translation-text" class="translation" ${session?.showTranslation===false?'hidden':''}>${esc(v.english)}</p>
+ ${loading?'':`<div class="verse-paper"><p class="arabic ${scriptClass}" lang="ar" dir="rtl">${esc(pakText||indo||v.arabic)}</p></div>`}${quranRoman([key],set.quranRoman)}<p id="reader-translation-text" class="translation" ${session?.showTranslation===false?'hidden':''}>${esc(v.english)}</p>
  <p class="ayah-worth">${counted?`${icon('check-circle')}Counted today`:`${hasanatIcon()}About ${hasanatOf(v).toLocaleString()} hasanat`}</p></article>
  <div class="read-actions"><button id="read-prev" class="secondary" aria-label="Previous ayah">${icon('arrow-left')} Previous</button><button id="read-next" class="primary" ${loading?'disabled':''}>Next ayah ${icon('arrow-right')}</button></div>`;
 }
@@ -420,7 +473,7 @@ function romanSetting(id,label,mode){
 }
 function preferences(){
  const set=settings(),ready=!!config.firebase?.apiKey;
- return `<section class="page-wrap settings"><button class="text-link back" data-view="profile">${icon('arrow-left')}Profile</button><h1>Settings</h1><section class="panel"><h2>Your reading</h2><div class="setting-row goal-row"><span>Daily goal<small>Ayahs to read each day.</small></span><div class="chips">${[3,5,10,15,20].map(n=>`<button class="chip ${set.goal===n?'on':''}" data-goal="${n}" aria-pressed="${set.goal===n}">${n}</button>`).join('')}<input id="daily-goal" type="number" min="1" max="500" value="${set.goal}" aria-label="Custom daily goal"/></div></div><label class="setting-row"><span>Arabic script</span><select id="script"><option value="indopak" ${set.script==='indopak'?'selected':''}>Pakistani Nastaleeq</option><option value="paktype" ${set.script==='paktype'?'selected':''}>Pakistani Mushaf (PakType)</option><option value="uthmani" ${set.script==='uthmani'?'selected':''}>Uthmani</option></select></label><div class="setting-row"><span>Pakistani script offline<small>Save all 114 surahs, the matching font and Simple Roman for Quran and Quranic duas.</small></span><button class="secondary" id="download-indopak" aria-label="Download Pakistani Nastaleeq">${icon('download-simple')}Download</button></div>${packProgress('indopak')}<div class="setting-row"><span>PakType Mushaf offline<small>Save all 114 surahs, the PakType font, and Simple Roman for Quran and Quranic duas. <a href="https://github.com/lateef-shaikh/pakistani-mushaf" target="_blank" rel="noopener">Source</a></small></span><button class="secondary" id="download-paktype" aria-label="Download PakType Mushaf">${icon('download-simple')}Download</button></div>${packProgress('paktype')}${romanSetting('quran-roman','Quran transliteration',set.quranRoman)}${romanSetting('dua-roman','Dua and dhikr transliteration',set.duaRoman)}<p class="muted">Plain Roman and Word by word share Quran Foundation word data. Open an ayah online to save its words for later. Plain Roman simplifies the spelling. Use the Arabic and <a href="https://quran.com/1" target="_blank" rel="noopener">recitation</a> for pronunciation. Quran readings use <a href="https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/verses-by-page-number/" target="_blank" rel="noopener">Quran Foundation</a>. Other duas show their existing Roman spelling where a matching <a href="https://github.com/fitrahive/dua-dhikr" target="_blank" rel="noopener">Fitrahive</a> entry is available.</p><label class="setting-row"><span>Arabic text size</span><select id="font-size"><option value="30" ${set.fontSize===30?'selected':''}>Comfortable</option><option value="36" ${set.fontSize===36?'selected':''}>Large</option><option value="44" ${set.fontSize===44?'selected':''}>Extra large</option></select></label><label class="setting-row"><span>Appearance</span><select id="theme"><option value="light" ${set.theme==='light'?'selected':''}>Paper</option><option value="dark" ${set.theme==='dark'?'selected':''}>Night</option><option value="auto" ${set.theme==='auto'?'selected':''}>Auto: Night after Maghrib</option></select></label><label class="setting-row"><span>Hijri date adjustment<small>Today: ${esc(hijriLabel(hijriToday()))}. Pakistan is often one day behind Saudi Arabia.</small></span><select id="hijri-offset">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${set.hijriOffset===n?'selected':''}>${n>0?'+':''}${n} day${Math.abs(n)===1?'':'s'}</option>`).join('')}</select></label><label class="setting-row"><span>Reading timezone<small>Used for streaks and reminders.</small></span><select id="timezone">${[...new Set([set.timezone,Intl.DateTimeFormat().resolvedOptions().timeZone,...Intl.supportedValuesOf('timeZone')])].map(z=>`<option ${z===set.timezone?'selected':''}>${esc(z)}</option>`).join('')}</select></label></section>
+ return `<section class="page-wrap settings"><button class="text-link back" data-view="profile">${icon('arrow-left')}Profile</button><h1>Settings</h1><section class="panel"><h2>Your reading</h2><div class="setting-row goal-row"><span>Daily goal<small>Ayahs to read each day.</small></span><div class="chips">${[3,5,10,15,20].map(n=>`<button class="chip ${set.goal===n?'on':''}" data-goal="${n}" aria-pressed="${set.goal===n}">${n}</button>`).join('')}<input id="daily-goal" type="number" min="1" max="500" value="${set.goal}" aria-label="Custom daily goal"/></div></div><label class="setting-row"><span>Arabic script</span><select id="script"><option value="indopak" ${set.script==='indopak'?'selected':''}>Pakistani Nastaleeq</option><option value="paktype" ${set.script==='paktype'?'selected':''}>Pakistani Mushaf (PakType)</option><option value="uthmani" ${set.script==='uthmani'?'selected':''}>Uthmani</option></select></label><div class="setting-row"><span>Pakistani script offline<small>Save all 114 surahs, the matching font and Simple Roman for Quran and Quranic duas.</small></span><button class="secondary" id="download-indopak" aria-label="Download Pakistani Nastaleeq">${icon('download-simple')}Download</button></div>${packProgress('indopak')}<div class="setting-row"><span>PakType Mushaf offline<small>Save all 114 surahs, the PakType font, and Simple Roman for Quran and Quranic duas. <a href="https://github.com/lateef-shaikh/pakistani-mushaf" target="_blank" rel="noopener">Source</a></small></span><button class="secondary" id="download-paktype" aria-label="Download PakType Mushaf">${icon('download-simple')}Download</button></div>${packProgress('paktype')}${romanSetting('quran-roman','Quran transliteration',set.quranRoman)}${romanSetting('dua-roman','Dua and dhikr transliteration',set.duaRoman)}<p class="muted">Plain Roman and Word by word share Quran Foundation word data. Word by word keeps the source marks. Plain Roman simplifies the spelling. If word data cannot load, the downloaded Simple Roman is shown. Use the Arabic and <a href="https://quran.com/1" target="_blank" rel="noopener">recitation</a> for pronunciation. Quran readings use <a href="https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/verses-by-page-number/" target="_blank" rel="noopener">Quran Foundation</a>. Other duas show their existing Roman spelling where a matching <a href="https://github.com/fitrahive/dua-dhikr" target="_blank" rel="noopener">Fitrahive</a> entry is available.</p><label class="setting-row"><span>Arabic text size</span><select id="font-size"><option value="30" ${set.fontSize===30?'selected':''}>Comfortable</option><option value="36" ${set.fontSize===36?'selected':''}>Large</option><option value="44" ${set.fontSize===44?'selected':''}>Extra large</option></select></label><label class="setting-row"><span>Appearance</span><select id="theme"><option value="light" ${set.theme==='light'?'selected':''}>Paper</option><option value="dark" ${set.theme==='dark'?'selected':''}>Night</option><option value="auto" ${set.theme==='auto'?'selected':''}>Auto: Night after Maghrib</option></select></label><label class="setting-row"><span>Hijri date adjustment<small>Today: ${esc(hijriLabel(hijriToday()))}. Pakistan is often one day behind Saudi Arabia.</small></span><select id="hijri-offset">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${set.hijriOffset===n?'selected':''}>${n>0?'+':''}${n} day${Math.abs(n)===1?'':'s'}</option>`).join('')}</select></label><label class="setting-row"><span>Reading timezone<small>Used for streaks and reminders.</small></span><select id="timezone">${[...new Set([set.timezone,Intl.DateTimeFormat().resolvedOptions().timeZone,...Intl.supportedValuesOf('timeZone')])].map(z=>`<option ${z===set.timezone?'selected':''}>${esc(z)}</option>`).join('')}</select></label></section>
  ${ready?`<section class="panel"><h2>Safe with you.</h2><p id="account-status">${esc(status.message)}</p><p class="muted">Your reading saves automatically on this device. Sign in once to keep a private cloud copy.</p>${status.user?'<button id="sign-out" class="secondary">Sign out</button>':`<button id="sign-in" class="primary">${icon('cloud')}Sign in with Google</button>`}${!ready?'<p class="setup-note">Cloud sync is not configured on this installation yet. Reading and local saving work now. The repository’s setup guide connects your own free Firebase project.</p>':''}${status.uid?`<p class="setup-note">Account UID for owner setup: <code>${esc(status.uid)}</code>. No data has been shared with this account.</p>`:''}<p id="offline-status" class="muted"></p></section>`:`<section class="panel"><h2>Your progress</h2><p>Saved automatically on this phone. No account or sign-in is needed.</p><p class="muted">It stays through closing the app, locking and restarting your phone. It is lost only if you delete Tilawah from your Home Screen or clear Safari’s website data.</p><p id="offline-status" class="muted"></p></section>`}
  <section class="panel"><h2>Backup to a file</h2><p class="muted">Save everything (your place, hasanat, streaks, reading time, dhikr counts and your own duas) to one file. Keep it in iCloud Drive or Files. If Tilawah is ever deleted, restore it here and nothing is lost.</p><p class="muted">${backupAge()===null?'No backup saved yet.':`Last backup: ${backupAge()===0?'today':backupAge()===1?'yesterday':backupAge()+' days ago'}.`}</p><div class="edit-bar"><button id="backup-save" class="primary">${icon('download-simple')}Save a backup</button><label class="secondary file-button">${icon('upload-simple')}Restore a backup<input id="backup-restore" type="file" accept="application/json,.json" class="sr-only"></label></div><p class="muted">Restoring adds what is missing; anything newer on this device is kept.</p></section>
  <section class="panel"><h2>Reminders</h2><p class="muted">A notification 20 minutes after each adhan for your after-salah dhikr, and one at bedtime for the before-sleep dhikr. Prayer times come from your location (Karachi method, Hanafi Asr).</p><label class="setting-row"><span>Bedtime</span><input id="bedtime" type="time" value="${esc(reminders()?.bedtime||'22:30')}"/></label><button id="enable-reminders" class="primary">${icon('bell')}${reminders()?'Update location & bedtime':'Turn on reminders'}</button>${reminders()?`<p><button id="test-reminder" class="secondary">${icon('paper-plane-tilt')}Send a test</button> <button id="disable-reminders" class="text-button">Turn off</button></p>`:''}<p id="reminder-status" class="muted"></p>${!REMINDER_URL?'<p class="setup-note">The free reminder service is not connected to this installation yet.</p>':''}</section>
@@ -468,25 +521,48 @@ function bind(){
  document.querySelectorAll('a[href="#today"]').forEach(el=>el.onclick=e=>{e.preventDefault();go('today');});
  document.querySelectorAll('[data-start-reading]').forEach(el=>el.onclick=()=>startSession(undefined,el.classList.contains('resume-row')?el.closest('.reading-home').getBoundingClientRect():null));
  document.querySelectorAll('[data-place]').forEach(el=>el.onclick=()=>choosePlace(...el.dataset.place.split(':').map(Number)));
- document.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{pickTab=el.dataset.pick;render();});
+ document.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{pickTab=el.dataset.pick;render();$('[data-pick].active')?.focus();});
+ $('#ayah-reference input')?.addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');$('#ayah-error').hidden=true;});
+ document.querySelectorAll('[data-retry-roman]').forEach(el=>el.onclick=()=>{retryWordRoman();loadScripts(view);render();});
  $('#ayah-reference')?.addEventListener('submit',e=>{
   e.preventDefault();
   const match=String(new FormData(e.target).get('reference')).trim().match(/^(\d+)\s*:\s*(\d+)$/);
   const [surah,ayah]=match?match.slice(1).map(Number):[];
-  if(!quran.surahs[surah-1]?.verses[ayah-1]){toast('Enter a Quran reference such as 2:255.');return;}
+  if(!quran.surahs[surah-1]?.verses[ayah-1]){
+   const input=e.target.elements.reference,error=$('#ayah-error');
+   input.setAttribute('aria-invalid','true');
+   error.hidden=false;error.textContent='Enter an existing ayah, such as 2:255.';
+   input.focus();
+   if(allowsMotion())e.target.animate([0,-5,5,-3,3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:240});
+   return;
+  }
   choosePlace(surah,ayah);
  });
  $('#ayah-surah')?.addEventListener('change',e=>{pickSurah=Number(e.target.value);render();});
  $('#surah-search')?.addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll('[data-find]').forEach(el=>el.hidden=!el.dataset.find.includes(q));});
  $('#read-next')?.addEventListener('click',nextAyah);
- $('#read-prev')?.addEventListener('click',async()=>{const d=session?.detour,back=step(quran,here(),-1);if(d){if(back.surah*1000+back.ayah<d.from[0]*1000+d.from[1])return;d.at=[back.surah,back.ayah];await save(`sunnah:${d.id}:${today()}`,'local',{...sunnahState(d.id),at:d.at},false);render();window.scrollTo(0,0);return;}if(await save('position','position',back,false)){render();window.scrollTo(0,0);}});
+ $('#read-prev')?.addEventListener('click',async()=>{if(busy)return;const d=session?.detour,back=step(quran,here(),-1);if(d){if(back.surah*1000+back.ayah<d.from[0]*1000+d.from[1])return;d.at=[back.surah,back.ayah];await save(`sunnah:${d.id}:${today()}`,'local',{...sunnahState(d.id),at:d.at},false);render();window.scrollTo(0,0);return;}if(await save('position','position',back,false)){render();window.scrollTo(0,0);}});
  $('#read-done')?.addEventListener('click',()=>go('today'));
  // Swipe left for the next ayah, right for the previous; mostly-vertical drags are scrolling.
  const area=$('.ayah-view');if(area){let x0=0,y0=0;area.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});area.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.6)(dx<0?$('#read-next'):$('#read-prev'))?.click();},{passive:true});}
  document.querySelectorAll('[data-azkar]').forEach(el=>el.onclick=()=>openAzkar(el.dataset.azkar));
  $('[data-azkar-list]')?.addEventListener('click',()=>openAzkar(null));
  document.querySelectorAll('[data-dhikr]').forEach(li=>li.onclick=e=>{if(!e.target.closest('details,a'))tapDhikr(li);});
- document.querySelectorAll('[data-group]').forEach(el=>el.onclick=()=>{dhikrGroup=el.dataset.group;render();});
+ document.querySelectorAll('[data-group]').forEach(el=>el.onclick=()=>{dhikrGroup=el.dataset.group;collectionQuery='';render();$('[data-group].active')?.focus();});
+ $('#collection-search')?.addEventListener('input',e=>{
+  collectionQuery=e.target.value;
+  const query=collectionQuery.toLowerCase().trim(),tiles=[...document.querySelectorAll('[data-collection-title]')];
+  for(const tile of tiles)tile.hidden=!tile.dataset.collectionTitle.includes(query);
+  $('#collection-empty').hidden=tiles.some(tile=>!tile.hidden);
+ });
+ $('#dua-layout')?.addEventListener('click',()=>{
+  const c=shown(collection(azkarSet));
+  duaIndex=duaIndex===null?Math.max(0,c.items.findIndex(i=>(azkarCounts()[c.id]?.[i.id]||0)<i.repeat)):null;
+  render();$('#dua-layout')?.focus({preventScroll:true});
+ });
+ document.querySelectorAll('[data-dua-step]').forEach(el=>el.onclick=()=>{
+  duaIndex+=Number(el.dataset.duaStep);render();$('#main')?.focus({preventScroll:true});window.scrollTo(0,0);
+ });
  $('#new-collection')?.addEventListener('click',()=>editCollection(null));
  $('#edit-collection')?.addEventListener('click',()=>{editing=!editing;render();window.scrollTo(0,0);});
  $('#rename-collection')?.addEventListener('click',()=>editCollection(azkarSet));
@@ -593,9 +669,14 @@ async function keepAwake(){try{if(session&&document.visibilityState==='visible'&
 function endSession(){if(!session)return;pause();clearInterval(ticker);session=null;void wake?.release();wake=null;}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void runSync();if(!session)return;if(document.visibilityState==='hidden')pause();else{session.start=Date.now();void keepAwake();}});
 async function nextAyah(){
- if(busy||!session||$('#read-next')?.disabled)return;busy=true;
+ const button=$('#read-next');
+ if(busy||!session||!button||button.disabled)return;
+ const active=session;
+ busy=true;
+ button.setAttribute('aria-disabled','true');
+ button.innerHTML='<span class="busy-mark" aria-hidden="true"></span> Saving…';
  try{
-  const active=session,g=goal(),before=todayCount(),p=here(),d=active.detour,{event,next}=readAyah(quran,p,today(),g,records);
+  const g=goal(),before=todayCount(),p=here(),d=active.detour,{event,next}=readAyah(quran,p,today(),g,records);
   const finished=d&&p.surah===d.to[0]&&p.ayah===d.to[1];
   const at=d&&!finished?[next.surah,next.ayah]:d?.at;
   await store.putMany([...(event?[event]:[]),d?{id:`sunnah:${d.id}:${today()}`,kind:'local',data:{at,done:finished||sunnahState(d.id).done||false}}:{id:'position',kind:'position',data:next}]);await refresh(false);queueSync();
@@ -608,14 +689,20 @@ async function nextAyah(){
   $('#reading-announcement').textContent=`Ayah ${p.surah}:${p.ayah}. ${session.feedback.text}. ${after} of ${g} ayahs today.`;
   if(finished)session.banner={icon:'check-circle',text:`You completed ${d.title}. MashaAllah!`,sub:'Tap Done to go back to Today.',until:now+9000};
   else if(!d&&next.surah===p.surah&&next.ayah===p.ayah)session.banner={icon:'flag-checkered',text:'You reached the end of the Quran.',sub:'May Allah accept it. Choose a place to begin again.',until:now+9000};
- }catch{toast('Could not save your reading. Please keep the app open and try again.');}
+ }catch{
+  if(session===active){
+   session.feedback={error:true,text:'Could not save this ayah. Tap Next ayah to retry.'};
+   $('#reading-announcement').textContent=session.feedback.text;
+  }
+ }
  finally{
   busy=false;
-  if(view==='read'){
+  if(view==='read'&&session===active){
    const focused=document.activeElement?.id==='read-next';
    render();
    if(focused)$('#read-next')?.focus({preventScroll:true});
-   window.scrollTo(0,0);
+   if(!session?.feedback?.error)window.scrollTo(0,0);
+   if(session?.feedback?.error&&allowsMotion())$('#read-next')?.animate([0,-5,5,-3,3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:240});
    if(session?.feedback?.goal&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     $('.reader-feedback .hasanat-icon')?.animate([{transform:'scale(1)'},{transform:'scale(1.23)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});
    }
@@ -743,7 +830,7 @@ function paintPack(key){
  const label=panel.querySelector('p');
  if(label.textContent!==state.message)label.textContent=state.message||'';
  button.disabled=!!(state.running||state.ready);
- button.innerHTML=state.ready?icon('check-circle')+'Ready offline':state.running?'Downloading…':icon('download-simple')+(state.error?'Retry':'Download');
+ button.innerHTML=state.ready?icon('check-circle')+'Ready offline':state.running?'<span class="busy-mark" aria-hidden="true"></span> Downloading…':icon('download-simple')+(state.error?'Retry':'Download');
  button.setAttribute('aria-label',`${button.textContent.trim()} · ${packName[key]}`);
 }
 async function downloadPack(key){

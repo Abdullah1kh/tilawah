@@ -28,7 +28,7 @@ export function migrateHidden(library,hidden={}){
 const uid=()=>'c'+crypto.getRandomValues(new Uint32Array(2)).join('').slice(0,12);
 export function upsertItem(library,colId,fields,itemId){
  const c=library.collections.find(x=>x.id===colId);
- const clean={arabic:String(fields.arabic||'').trim().slice(0,5000),english:String(fields.english||'').trim().slice(0,5000),repeat:Math.min(1000,Math.max(1,Math.round(Number(fields.repeat)||1))),source:String(fields.source||'').trim().slice(0,200)};
+ const clean={roman:String(fields.roman||'').trim().slice(0,5000),arabic:String(fields.arabic||'').trim().slice(0,5000),english:String(fields.english||'').trim().slice(0,5000),repeat:Math.min(1000,Math.max(1,Math.round(Number(fields.repeat)||1))),source:String(fields.source||'').trim().slice(0,200)};
  if(!clean.arabic&&!clean.english)throw new Error('Add the Arabic text or a translation.');
  const existing=c.items.find(i=>i.id===itemId);
  if(existing)Object.assign(existing,clean);else c.items.push({id:uid(),...clean});
