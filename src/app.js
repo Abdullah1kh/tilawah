@@ -341,15 +341,16 @@ function todayGoal(){
 }
 function todayPage(){
  const date=new Date(today()+'T12:00:00Z').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
- const p=position(),surah=quran.surahs[p.surah-1],fresh=!records.some(r=>r.kind==='event');
+ const p=position(),surah=quran.surahs[p.surah-1],fresh=!record('position')&&!records.some(r=>r.kind==='event');
  const routines=nowSets().map(full=>{
   const set=shown(full),done=doneCount(azkarCounts(),set);
   return `<button class="routine-row" data-azkar="${esc(set.id)}"><span class="routine-icon">${icon(setIcons[set.id]||'list-heart')}</span><span><strong>${esc(set.title)}</strong><small>${done===set.items.length?'Complete':`${done} of ${set.items.length} complete`}</small></span>${icon('arrow-right')}</button>`;
  }).join('');
  return `<section class="page-wrap today">
  <div class="reading-home"><header class="today-heading"><p>${esc(date)} <span>·</span> ${esc(hijriLabel(hijriToday()))}</p><h1>Assalamu alaikum.</h1></header>
- <button class="resume-row" data-start-reading><span class="resume-location"><strong>${fresh?'Start reading':'Continue reading'}</strong><small>${esc(surah.englishName)} · Ayah ${p.ayah} · Para ${juzOf(p.surah,p.ayah)}</small></span><span class="resume-script" lang="ar" dir="rtl">${esc(surah.name)}</span><span class="resume-arrow">${icon('arrow-right')}</span></button>
- ${todayGoal()}</div>
+ <div class="resume-place"><div><h2>${esc(surah.englishName)}</h2><p>Ayah ${p.ayah} · Para ${juzOf(p.surah,p.ayah)}</p></div><span class="resume-script" lang="ar" dir="rtl">${esc(surah.name)}</span></div>
+ ${todayGoal()}
+ <button class="resume-row" data-start-reading><strong>${fresh?'Start reading':'Continue reading'}</strong><span class="resume-arrow">${icon('arrow-right')}</span></button></div>
  <div class="daily-layout"><section class="daily-routines" aria-labelledby="routines-heading"><div class="section-heading"><h2 id="routines-heading">Your routine</h2><button class="text-link" data-view="azkar">All dhikr ${icon('arrow-right')}</button></div>${routines||'<p class="muted">Open Dhikr to choose a collection.</p>'}${prayerCard()}</section>
  <section class="daily-week" aria-labelledby="week-heading"><div class="section-heading"><h2 id="week-heading">Last 7 days</h2><button class="text-link" data-view="profile">View profile ${icon('arrow-right')}</button></div>${weekStrip(stats(),7)}<p class="muted">A filled day means you reached your goal.</p></section></div>
  ${ramadanCard()}${specialCards()}${sunnahCards()}</section>`;
@@ -391,15 +392,16 @@ function readerPage(){
  const scriptClass=pakText?'paktype':indo?'indopak':'';
  const loading=pak?.status==='loading'||(set.script==='indopak'&&indopakStatus==='loading');
  const bismillah=pakText?pak.chapter.bismillah:s.bismillah;
- const counted=records.some(r=>r.id===`event:${today()}:${key}`),now=Date.now(),b=session?.banner?.until>now&&session.banner,f=session?.flash?.until>now&&session.flash;
- return `<div class="read-top"><button id="read-done" class="done-button">${icon('x')}<span>Done</span></button><div class="timer" role="timer" aria-label="Reading time"><strong id="timer">${clock(t)}</strong><small id="next-milestone">Next: ${Math.round(nextMilestone(t)/60)} min</small></div><div class="goal-chip"><strong>${n}</strong> / ${g}</div></div>
- <div class="goal-line" aria-hidden="true"><span style="width:${Math.min(100,n/g*100)}%"></span></div>
+ const counted=records.some(r=>r.id===`event:${today()}:${key}`),now=Date.now(),b=session?.banner?.until>now&&session.banner,feedback=session?.feedback;
+ return `<div class="reader-toolbar"><div class="read-top"><button id="read-done" class="done-button">${icon('x')}<span>Done</span></button><div class="timer" role="timer" aria-label="Reading time"><strong id="timer">${clock(t)}</strong><small id="next-milestone">Next: ${Math.round(nextMilestone(t)/60)} min</small></div><div class="goal-chip"><small>Daily goal</small><strong>${n} / ${g}</strong></div></div>
+ <progress class="reader-progress" max="${g}" value="${Math.min(n,g)}" aria-label="Daily ayah goal"></progress>
+ <p class="reader-feedback ${feedback?.goal?'goal-reached':''}">${feedback?.credited?hasanatIcon():icon(feedback?'check-circle':'book-open')}<span>${feedback?esc(feedback.text):n>=g?'Daily goal reached':`${g-n} ${g-n===1?'ayah':'ayahs'} to your goal`}</span></p></div>
  <div id="milestone" class="milestone" role="status" aria-live="polite" ${b?'':'hidden'}>${b?`${icon(b.icon)}<span><strong>${esc(b.text)}</strong><small>${esc(b.sub)}</small></span>`:''}</div>
  <article class="ayah-view"><header class="ayah-heading"><p class="ayah-reference">${dt?`${esc(dt.title)} · `:''}${esc(s.englishName)} · ${key} · Para ${juzOf(p.surah,p.ayah)}</p><button id="reader-translation" class="text-link" type="button" aria-pressed="${session?.showTranslation!==false}" aria-controls="reader-translation-text">Translation</button></header>${!loading&&p.ayah===1&&bismillah?`<p class="bismillah ${pakText?'paktype':''}" lang="ar" dir="rtl">${esc(bismillah)}</p>`:''}
  ${set.script==='indopak'&&!indo?`<p class="muted" role="status">${indopakStatus==='loading'?'Loading Pakistani Nastaleeq…':'Showing Uthmani. Reopen the reader online to load the Pakistani script.'}</p>`:''}
  ${pak&&!pakText?`<p class="muted" role="status">${pak.status==='loading'?'Loading PakType…':'Showing Uthmani. Download PakType in Settings to read it offline.'}</p>`:''}
  ${loading?'':`<div class="verse-paper"><p class="arabic ${scriptClass}" lang="ar" dir="rtl">${esc(pakText||indo||v.arabic)}</p></div>`}${tl?`<p class="translit">${esc(tl)}</p>`:''}${usesWordRoman(set.quranRoman)?wordRoman([key],set.quranRoman):''}<p id="reader-translation-text" class="translation" ${session?.showTranslation===false?'hidden':''}>${esc(v.english)}</p>
- <p class="ayah-worth">${counted?`${icon('check-circle')}Counted today`:`${hasanatIcon()}About ${hasanatOf(v).toLocaleString()} hasanat`}</p>${f?`<p class="flash">${f.credited?hasanatIcon():''}${esc(f.text)}</p>`:''}</article>
+ <p class="ayah-worth">${counted?`${icon('check-circle')}Counted today`:`${hasanatIcon()}About ${hasanatOf(v).toLocaleString()} hasanat`}</p></article>
  <div class="read-actions"><button id="read-prev" class="secondary" aria-label="Previous ayah">${icon('arrow-left')} Previous</button><button id="read-next" class="primary" ${loading?'disabled':''}>Next ayah ${icon('arrow-right')}</button></div>`;
 }
 function profilePage(){
@@ -418,7 +420,7 @@ function romanSetting(id,label,mode){
 }
 function preferences(){
  const set=settings(),ready=!!config.firebase?.apiKey;
- return `<section class="page-wrap settings"><button class="text-link back" data-view="profile">${icon('arrow-left')}Profile</button><h1>Settings</h1><section class="panel"><h2>Your reading</h2><div class="setting-row goal-row"><span>Daily goal<small>Ayahs to read each day.</small></span><div class="chips">${[3,5,10,15,20].map(n=>`<button class="chip ${set.goal===n?'on':''}" data-goal="${n}" aria-pressed="${set.goal===n}">${n}</button>`).join('')}<input id="daily-goal" type="number" min="1" max="500" value="${set.goal}" aria-label="Custom daily goal"/></div></div><label class="setting-row"><span>Arabic script</span><select id="script"><option value="indopak" ${set.script==='indopak'?'selected':''}>Pakistani Nastaleeq</option><option value="paktype" ${set.script==='paktype'?'selected':''}>Pakistani Mushaf (PakType)</option><option value="uthmani" ${set.script==='uthmani'?'selected':''}>Uthmani</option></select></label><div class="setting-row"><span>Pakistani script offline<small>Save all 114 surahs, the matching font and Simple Roman for Quran and Quranic duas.</small></span><button class="secondary" id="download-indopak">${icon('download-simple')}Download</button></div><div class="setting-row"><span>PakType Mushaf offline<small>Save all 114 surahs, the PakType font, and Simple Roman for Quran and Quranic duas. <a href="https://github.com/lateef-shaikh/pakistani-mushaf" target="_blank" rel="noopener">Source</a></small></span><button class="secondary" id="download-paktype">${icon('download-simple')}Download</button></div>${romanSetting('quran-roman','Quran transliteration',set.quranRoman)}${romanSetting('dua-roman','Dua and dhikr transliteration',set.duaRoman)}<p class="muted">Plain Roman and Word by word share Quran Foundation word data. Open an ayah online to save its words for later. Plain Roman simplifies the spelling. Use the Arabic and <a href="https://quran.com/1" target="_blank" rel="noopener">recitation</a> for pronunciation. Quran readings use <a href="https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/verses-by-page-number/" target="_blank" rel="noopener">Quran Foundation</a>. Other duas show their existing Roman spelling where a matching <a href="https://github.com/fitrahive/dua-dhikr" target="_blank" rel="noopener">Fitrahive</a> entry is available.</p><label class="setting-row"><span>Arabic text size</span><select id="font-size"><option value="30" ${set.fontSize===30?'selected':''}>Comfortable</option><option value="36" ${set.fontSize===36?'selected':''}>Large</option><option value="44" ${set.fontSize===44?'selected':''}>Extra large</option></select></label><label class="setting-row"><span>Appearance</span><select id="theme"><option value="light" ${set.theme==='light'?'selected':''}>Paper</option><option value="dark" ${set.theme==='dark'?'selected':''}>Night</option><option value="auto" ${set.theme==='auto'?'selected':''}>Auto: Night after Maghrib</option></select></label><label class="setting-row"><span>Hijri date adjustment<small>Today: ${esc(hijriLabel(hijriToday()))}. Pakistan is often one day behind Saudi Arabia.</small></span><select id="hijri-offset">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${set.hijriOffset===n?'selected':''}>${n>0?'+':''}${n} day${Math.abs(n)===1?'':'s'}</option>`).join('')}</select></label><label class="setting-row"><span>Reading timezone<small>Used for streaks and reminders.</small></span><select id="timezone">${[...new Set([set.timezone,Intl.DateTimeFormat().resolvedOptions().timeZone,...Intl.supportedValuesOf('timeZone')])].map(z=>`<option ${z===set.timezone?'selected':''}>${esc(z)}</option>`).join('')}</select></label></section>
+ return `<section class="page-wrap settings"><button class="text-link back" data-view="profile">${icon('arrow-left')}Profile</button><h1>Settings</h1><section class="panel"><h2>Your reading</h2><div class="setting-row goal-row"><span>Daily goal<small>Ayahs to read each day.</small></span><div class="chips">${[3,5,10,15,20].map(n=>`<button class="chip ${set.goal===n?'on':''}" data-goal="${n}" aria-pressed="${set.goal===n}">${n}</button>`).join('')}<input id="daily-goal" type="number" min="1" max="500" value="${set.goal}" aria-label="Custom daily goal"/></div></div><label class="setting-row"><span>Arabic script</span><select id="script"><option value="indopak" ${set.script==='indopak'?'selected':''}>Pakistani Nastaleeq</option><option value="paktype" ${set.script==='paktype'?'selected':''}>Pakistani Mushaf (PakType)</option><option value="uthmani" ${set.script==='uthmani'?'selected':''}>Uthmani</option></select></label><div class="setting-row"><span>Pakistani script offline<small>Save all 114 surahs, the matching font and Simple Roman for Quran and Quranic duas.</small></span><button class="secondary" id="download-indopak" aria-label="Download Pakistani Nastaleeq">${icon('download-simple')}Download</button></div>${packProgress('indopak')}<div class="setting-row"><span>PakType Mushaf offline<small>Save all 114 surahs, the PakType font, and Simple Roman for Quran and Quranic duas. <a href="https://github.com/lateef-shaikh/pakistani-mushaf" target="_blank" rel="noopener">Source</a></small></span><button class="secondary" id="download-paktype" aria-label="Download PakType Mushaf">${icon('download-simple')}Download</button></div>${packProgress('paktype')}${romanSetting('quran-roman','Quran transliteration',set.quranRoman)}${romanSetting('dua-roman','Dua and dhikr transliteration',set.duaRoman)}<p class="muted">Plain Roman and Word by word share Quran Foundation word data. Open an ayah online to save its words for later. Plain Roman simplifies the spelling. Use the Arabic and <a href="https://quran.com/1" target="_blank" rel="noopener">recitation</a> for pronunciation. Quran readings use <a href="https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/verses-by-page-number/" target="_blank" rel="noopener">Quran Foundation</a>. Other duas show their existing Roman spelling where a matching <a href="https://github.com/fitrahive/dua-dhikr" target="_blank" rel="noopener">Fitrahive</a> entry is available.</p><label class="setting-row"><span>Arabic text size</span><select id="font-size"><option value="30" ${set.fontSize===30?'selected':''}>Comfortable</option><option value="36" ${set.fontSize===36?'selected':''}>Large</option><option value="44" ${set.fontSize===44?'selected':''}>Extra large</option></select></label><label class="setting-row"><span>Appearance</span><select id="theme"><option value="light" ${set.theme==='light'?'selected':''}>Paper</option><option value="dark" ${set.theme==='dark'?'selected':''}>Night</option><option value="auto" ${set.theme==='auto'?'selected':''}>Auto: Night after Maghrib</option></select></label><label class="setting-row"><span>Hijri date adjustment<small>Today: ${esc(hijriLabel(hijriToday()))}. Pakistan is often one day behind Saudi Arabia.</small></span><select id="hijri-offset">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${set.hijriOffset===n?'selected':''}>${n>0?'+':''}${n} day${Math.abs(n)===1?'':'s'}</option>`).join('')}</select></label><label class="setting-row"><span>Reading timezone<small>Used for streaks and reminders.</small></span><select id="timezone">${[...new Set([set.timezone,Intl.DateTimeFormat().resolvedOptions().timeZone,...Intl.supportedValuesOf('timeZone')])].map(z=>`<option ${z===set.timezone?'selected':''}>${esc(z)}</option>`).join('')}</select></label></section>
  ${ready?`<section class="panel"><h2>Safe with you.</h2><p id="account-status">${esc(status.message)}</p><p class="muted">Your reading saves automatically on this device. Sign in once to keep a private cloud copy.</p>${status.user?'<button id="sign-out" class="secondary">Sign out</button>':`<button id="sign-in" class="primary">${icon('cloud')}Sign in with Google</button>`}${!ready?'<p class="setup-note">Cloud sync is not configured on this installation yet. Reading and local saving work now. The repository’s setup guide connects your own free Firebase project.</p>':''}${status.uid?`<p class="setup-note">Account UID for owner setup: <code>${esc(status.uid)}</code>. No data has been shared with this account.</p>`:''}<p id="offline-status" class="muted"></p></section>`:`<section class="panel"><h2>Your progress</h2><p>Saved automatically on this phone. No account or sign-in is needed.</p><p class="muted">It stays through closing the app, locking and restarting your phone. It is lost only if you delete Tilawah from your Home Screen or clear Safari’s website data.</p><p id="offline-status" class="muted"></p></section>`}
  <section class="panel"><h2>Backup to a file</h2><p class="muted">Save everything (your place, hasanat, streaks, reading time, dhikr counts and your own duas) to one file. Keep it in iCloud Drive or Files. If Tilawah is ever deleted, restore it here and nothing is lost.</p><p class="muted">${backupAge()===null?'No backup saved yet.':`Last backup: ${backupAge()===0?'today':backupAge()===1?'yesterday':backupAge()+' days ago'}.`}</p><div class="edit-bar"><button id="backup-save" class="primary">${icon('download-simple')}Save a backup</button><label class="secondary file-button">${icon('upload-simple')}Restore a backup<input id="backup-restore" type="file" accept="application/json,.json" class="sr-only"></label></div><p class="muted">Restoring adds what is missing; anything newer on this device is kept.</p></section>
  <section class="panel"><h2>Reminders</h2><p class="muted">A notification 20 minutes after each adhan for your after-salah dhikr, and one at bedtime for the before-sleep dhikr. Prayer times come from your location (Karachi method, Hanafi Asr).</p><label class="setting-row"><span>Bedtime</span><input id="bedtime" type="time" value="${esc(reminders()?.bedtime||'22:30')}"/></label><button id="enable-reminders" class="primary">${icon('bell')}${reminders()?'Update location & bedtime':'Turn on reminders'}</button>${reminders()?`<p><button id="test-reminder" class="secondary">${icon('paper-plane-tilt')}Send a test</button> <button id="disable-reminders" class="text-button">Turn off</button></p>`:''}<p id="reminder-status" class="muted"></p>${!REMINDER_URL?'<p class="setup-note">The free reminder service is not connected to this installation yet.</p>':''}</section>
@@ -433,7 +435,7 @@ function academyPage(){
   <h1>Colour Tajweed</h1><p class="muted">Her Quran Academy · 15-line Indo-Pak</p>
   <div class="edit-bar"><label>Para <select id="academy-para">${juzStarts.map(j=>`<option value="${j.id}">${j.id}</option>`).join('')}</select></label>
   <button class="secondary" id="academy-save">${icon('download-simple')}Download all 30</button></div>
-  <p class="muted" id="academy-progress" role="status"></p>
+  <div class="pack-progress"><progress id="academy-meter" max="30" value="0" aria-label="Colour Tajweed Paras saved"></progress><p id="academy-progress" role="status"></p></div>
   <div class="edit-bar"><button class="secondary" id="academy-prev" disabled>Previous</button>
   <label>PDF page <input id="academy-page" type="number" min="1" value="1" disabled></label>
   <button class="secondary" id="academy-next" disabled>Next</button></div>
@@ -464,7 +466,7 @@ function bind(){
  }
  document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>go(el.dataset.view));
  document.querySelectorAll('a[href="#today"]').forEach(el=>el.onclick=e=>{e.preventDefault();go('today');});
- document.querySelectorAll('[data-start-reading]').forEach(el=>el.onclick=()=>startSession());
+ document.querySelectorAll('[data-start-reading]').forEach(el=>el.onclick=()=>startSession(undefined,el.classList.contains('resume-row')?el.closest('.reading-home').getBoundingClientRect():null));
  document.querySelectorAll('[data-place]').forEach(el=>el.onclick=()=>choosePlace(...el.dataset.place.split(':').map(Number)));
  document.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{pickTab=el.dataset.pick;render();});
  $('#ayah-reference')?.addEventListener('submit',e=>{
@@ -496,44 +498,10 @@ function bind(){
  document.querySelectorAll('[data-delete-item]').forEach(el=>el.onclick=()=>{if(confirm('Delete this dhikr from the collection?'))void changeLibrary(lib=>{const c=lib.collections.find(x=>x.id===azkarSet);c.items=c.items.filter(x=>x.id!==el.dataset.deleteItem);});});
  document.querySelectorAll('[data-sunnah]').forEach(el=>el.onclick=()=>startSession(SUNNAH.find(x=>x.id===el.dataset.sunnah)));
  $('#backup-save')?.addEventListener('click',saveBackup);
- $('#download-paktype')?.addEventListener('click',async event=>{
-  const button=event.currentTarget;
-  button.disabled=true;
-  button.textContent='Downloading…';
-  try{
-   await downloadPakistaniMushaf(quran.surahs,done=>{button.textContent=`${done} / 114`;});
-   button.textContent='Saving Simple Roman…';
-   translitText=await downloadTransliteration();
-   const registration=await navigator.serviceWorker?.getRegistration();
-   if(!registration?.active)throw new Error('Offline app shell is still installing');
-   if(!await caches.match(base+'data/quran.json'))throw new Error('Offline Quran data is still installing');
-   pakistaniChapters.clear();
-   void offlineStatus();
-   toast('PakType Mushaf, font and Simple Roman are ready for offline reading.');
-  }catch{
-   toast('Could not finish the PakType download. Try again online.');
-  }finally{
-   button.disabled=false;
-   button.innerHTML=icon('download-simple')+'Download';
-  }
- });
- $('#download-indopak')?.addEventListener('click',async event=>{
-  const button=event.currentTarget;
-  button.disabled=true;
-  button.textContent='Downloading…';
-  try{
-   await downloadIndopak();
-   indopakText=null;
-   indopakStatus='idle';
-   void offlineStatus();
-   toast('Pakistani script, font and Simple Roman saved for offline reading.');
-  }catch{
-   toast('Could not verify or save the offline download. Try again online.');
-  }finally{
-   button.disabled=false;
-   button.innerHTML=icon('download-simple')+'Download';
-  }
- });
+ for(const key of ['indopak','paktype']){
+  $('#download-'+key)?.addEventListener('click',()=>void downloadPack(key));
+  paintPack(key);
+ }
  $('#set-location')?.addEventListener('click',()=>navigator.geolocation.getCurrentPosition(async p=>{if(await save('coords','local',{lat:Math.round(p.coords.latitude*100)/100,lng:Math.round(p.coords.longitude*100)/100},false))render();},e=>toast(e.code===1?'Location is off for Tilawah. Allow it in iPhone Settings → Privacy → Location Services.':'Could not get your location.'),{timeout:20000,maximumAge:86400000}));
  $('#ramadan-goal')?.addEventListener('click',()=>setGoal(Math.ceil(6236/30)));
  document.querySelectorAll('[data-tasbih]').forEach(el=>el.onclick=()=>{tasbihPick=el.dataset.tasbih;render();});
@@ -586,7 +554,7 @@ function choosePlace(surah,ayah){
  d.showModal();
 }
 // A sunnah reading (e.g. Al-Kahf) runs as a detour: it counts like any reading but never moves your main place.
-function startSession(sunnah){
+function startSession(sunnah,cover){
  retryWordRoman();
  clearUnavailableChapters();
  const st=sunnah?sunnahState(sunnah.id):{};
@@ -594,6 +562,13 @@ function startSession(sunnah){
  clearInterval(ticker);ticker=setInterval(tick,1000);void keepAwake();
  loadScripts('read');
  go('read');
+ if(cover&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const paper=$('.ayah-view'),rect=paper.getBoundingClientRect();
+  paper.animate([
+   {transform:`translate(${cover.left-rect.left}px,${Math.max(-100,cover.top-rect.top)}px) scale(${Math.min(1,cover.width/rect.width)},.98)`,opacity:.35},
+   {transform:'none',opacity:1},
+  ],{duration:230,easing:'ease-out'});
+ }
 }
 const elapsed=()=>session?Math.floor((session.carried+(session.start?Date.now()-session.start:0))/1000):0;
 function tick(){
@@ -627,13 +602,25 @@ async function nextAyah(){
   if(session!==active)return;
   if(d)d.at=at;
   const after=todayCount(),now=Date.now();
-  session.flash={credited:!!event,text:event?`+${(event.data.letters*10).toLocaleString()} estimated hasanat`:'Already counted today',until:now+1800};
-  if(before<g&&after>=g)session.banner={icon:'confetti',text:`Daily goal complete: ${after} of ${g} ayahs. MashaAllah!`,sub:'Keep reading, or tap Done to finish.',until:now+7000};
-  else if(event&&after<g)session.banner=session.banner?.until>now?session.banner:null;
+  const reached=before<g&&after>=g;
+  const credit=event?`+${(event.data.letters*10).toLocaleString()} estimated hasanat`:'Already counted today';
+  session.feedback={credited:!!event,goal:reached,text:reached?`Daily goal reached · ${credit}`:credit};
+  $('#reading-announcement').textContent=`Ayah ${p.surah}:${p.ayah}. ${session.feedback.text}. ${after} of ${g} ayahs today.`;
   if(finished)session.banner={icon:'check-circle',text:`You completed ${d.title}. MashaAllah!`,sub:'Tap Done to go back to Today.',until:now+9000};
   else if(!d&&next.surah===p.surah&&next.ayah===p.ayah)session.banner={icon:'flag-checkered',text:'You reached the end of the Quran.',sub:'May Allah accept it. Choose a place to begin again.',until:now+9000};
  }catch{toast('Could not save your reading. Please keep the app open and try again.');}
- finally{busy=false;render();window.scrollTo(0,0);}
+ finally{
+  busy=false;
+  if(view==='read'){
+   const focused=document.activeElement?.id==='read-next';
+   render();
+   if(focused)$('#read-next')?.focus({preventScroll:true});
+   window.scrollTo(0,0);
+   if(session?.feedback?.goal&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    $('.reader-feedback .hasanat-icon')?.animate([{transform:'scale(1)'},{transform:'scale(1.23)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});
+   }
+  }
+ }
 }
 async function reminderCall(path,body={}){
  const res=await fetch(REMINDER_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,id:reminders()?.id})});
@@ -739,6 +726,57 @@ async function restoreBackup(file){
   toast(`Restored ${restored} items. Kept ${records.length-restored} current items. Skipped ${skipped} unsupported items.`);
  }catch(e){toast(e.message);}
 }
+const packDownloads={indopak:{},paktype:{}};
+const packName={indopak:'Pakistani Nastaleeq',paktype:'PakType Mushaf'};
+function packProgress(key){
+ return `<div id="pack-${key}" class="pack-progress" hidden><progress aria-label="${packName[key]} download"></progress><p role="status"></p></div>`;
+}
+function paintPack(key){
+ const panel=$('#pack-'+key),button=$('#download-'+key),state=packDownloads[key];
+ if(!panel||!button)return;
+ panel.hidden=!state.message;
+ const progress=panel.querySelector('progress');
+ progress.hidden=!state.running;
+ progress.max=state.total||1;
+ if(state.value===undefined)progress.removeAttribute('value');
+ else progress.value=state.value;
+ const label=panel.querySelector('p');
+ if(label.textContent!==state.message)label.textContent=state.message||'';
+ button.disabled=!!(state.running||state.ready);
+ button.innerHTML=state.ready?icon('check-circle')+'Ready offline':state.running?'Downloading…':icon('download-simple')+(state.error?'Retry':'Download');
+ button.setAttribute('aria-label',`${button.textContent.trim()} · ${packName[key]}`);
+}
+async function downloadPack(key){
+ if(packDownloads[key].running)return;
+ const update=(message,value,total)=>{packDownloads[key]={running:true,message,value,total};paintPack(key);};
+ try{
+  update('Preparing offline download…');
+  if(key==='paktype'){
+   await downloadPakistaniMushaf(quran.surahs,done=>update(`${done} of ${quran.surahs.length} surahs checked and saved`,done,quran.surahs.length));
+   update('Checking and saving Simple Roman…');
+   translitText=await downloadTransliteration();
+   pakistaniChapters.clear();
+  }else{
+   await downloadIndopak(update);
+   indopakText=null;
+   indopakStatus='idle';
+  }
+  update('Checking offline availability…');
+  await verifyOfflinePack(key);
+  packDownloads[key]={ready:true,message:'Ready offline · Arabic, font and Simple Roman saved on this device.'};
+ }catch{
+  packDownloads[key]={error:true,message:navigator.onLine?'Could not finish saving this pack. Tap Retry.':'Download paused. Reconnect, then tap Retry.'};
+ }
+ paintPack(key);
+ void offlineStatus();
+}
+async function verifyOfflinePack(key){
+ const [data,registration,script,roman]=await Promise.all([
+  caches.match(base+'data/quran.json'),navigator.serviceWorker?.getRegistration(),
+  key==='paktype'?hasPakistaniFiles():hasIndopakFiles(),hasTransliteration(),
+ ]);
+ if(!data||!registration?.active||!script||!roman)throw new Error('Offline pack is incomplete');
+}
 async function offlineStatus(){
  if(!('caches'in window))return;
  const el=$('#offline-status');
@@ -749,6 +787,12 @@ async function offlineStatus(){
    hasTransliteration(),navigator.serviceWorker?.getRegistration(),
   ]);
   const shell=Boolean(registration?.active&&quranCache);
+  for(const [key,complete] of Object.entries({paktype:pak,indopak:indo})){
+   const state=packDownloads[key];
+   if(state.running||state.error)continue;
+   packDownloads[key]=shell&&complete&&roman?{ready:true,message:'Ready offline · Arabic, font and Simple Roman saved on this device.'}:{};
+   paintPack(key);
+  }
   el.textContent=shell
    ?`Offline reader ready. PakType ${pak&&roman?'ready':'download needed'} · Pakistani Nastaleeq ${indo&&roman?'ready':'download needed'}.`
    :'Keep Tilawah open to finish setting up the offline reader.';

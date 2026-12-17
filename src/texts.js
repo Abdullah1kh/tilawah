@@ -23,12 +23,14 @@ const verifyIndopak = data => verifySnapshot(
 export const loadIndopak=()=>indopak??=get(INDOPAK_URL).then(verifyIndopak)
  .then(rows => new Map(rows)).catch(error=>{indopak=null;throw error;});
 
-export async function downloadIndopak(){
+export async function downloadIndopak(progress){
  const cache = await caches.open(REMOTE_CACHE);
  // Fetch a fresh copy so a bad cached response can be repaired.
+ progress?.('Downloading Arabic, font and Simple Roman…');
  const [text, font, roman] = await Promise.all([INDOPAK_URL, INDOPAK_FONT, TRANSLIT_URL].map(url =>
   fetch(url + '?tilawah-offline=1', {cache:'reload'})));
  if ([text, font, roman].some(response => !response.ok)) throw new Error('Could not download the offline reading files');
+ progress?.('Verifying the Arabic and Simple Roman…');
  const [rows, romanRows] = await Promise.all([
   text.clone().json().then(verifyIndopak),
   roman.clone().json().then(verifyTransliteration),
@@ -36,6 +38,7 @@ export async function downloadIndopak(){
  const fontBytes = await font.clone().arrayBuffer();
  const face = new FontFace('IndoPakOfflineCheck', fontBytes);
  await face.load();
+ progress?.('Saving the verified files…');
  await Promise.all([
   cache.put(INDOPAK_URL,text),
   cache.put(INDOPAK_FONT,font),

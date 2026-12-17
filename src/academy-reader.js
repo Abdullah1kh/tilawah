@@ -19,7 +19,9 @@ async function pdf(cache,para,signal){
 export function mountAcademyReader(root,startPara){
  const by=id=>root.querySelector('#academy-'+id);
  const para=by('para'),pageInput=by('page'),frame=by('frame'),status=by('status'),progress=by('progress');
- const save=by('save'),prev=by('prev'),next=by('next');
+ const save=by('save'),prev=by('prev'),next=by('next'),meter=by('meter');
+ const downloadIcon=save.innerHTML;
+ let downloading=false,paused=false;
  const controller=new AbortController();
  const cachePromise=caches.open(cacheName);
  let loading,pdfDoc,painting,revision=0,paintRevision=0,page=1;
@@ -65,7 +67,12 @@ export function mountAcademyReader(root,startPara){
  async function showSaved(){
   const count=await countSaved();
   if(controller.signal.aborted)return;
-  progress.textContent=`${count} of 30 Paras saved on this device.`;
+  meter.value=count;
+  if(!paused)progress.textContent=count===paras.length?'All 30 Paras are ready offline.':`${count} of ${paras.length} Paras saved on this device.`;
+  if(!downloading&&!paused&&count===paras.length){
+   save.disabled=true;
+   save.textContent='Ready offline';
+  }
   return count;
  }
  async function open(number,target){
@@ -86,17 +93,30 @@ export function mountAcademyReader(root,startPara){
   }
  }
  save.onclick=async()=>{
+  downloading=true;paused=false;
   save.disabled=true;
+  save.textContent='Downloading…';
   try{
    const cache=await cachePromise;
    for(const number of paras){
     await pdf(cache,number,controller.signal);
     await showSaved();
    }
-   progress.textContent='All 30 Paras are ready offline.';
+   if(await showSaved()!==paras.length)throw new Error('Offline pack incomplete');
   }catch{
-   if(!controller.signal.aborted)progress.textContent='Download paused. Reconnect and tap Download all 30 to resume.';
-  }finally{save.disabled=false;}
+   if(!controller.signal.aborted){
+    paused=true;
+    progress.textContent='Download paused. Tap Retry to continue when connected.';
+    save.textContent='Retry download';
+   }
+  }finally{
+   downloading=false;
+   if(!controller.signal.aborted){
+    save.disabled=!paused&&meter.value===paras.length;
+    if(save.disabled)save.textContent='Ready offline';
+    else if(!paused)save.innerHTML=downloadIcon;
+   }
+  }
  };
  para.onchange=()=>void open(Number(para.value),1);
  prev.onclick=()=>void paint(page-1);next.onclick=()=>void paint(page+1);
