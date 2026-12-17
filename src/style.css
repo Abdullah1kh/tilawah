@@ -85,3 +85,7 @@ dialog.sheet{padding-bottom:0;overflow:auto}.sheet .surah-list{padding-bottom:24
 
 .roman-words{display:flex;flex-wrap:wrap;gap:.45rem .55rem;margin:1rem 0;padding:0;list-style:none}
 .roman-words li{background:var(--green-soft);border-radius:.4rem;padding:.3rem .55rem;color:var(--ink)}
+
+.mushaf-link{margin-top:1rem}
+.mushaf-link a{text-decoration:none}
+.mushaf-link small{display:block;margin-top:.35rem}
