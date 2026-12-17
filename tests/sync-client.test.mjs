@@ -23,3 +23,19 @@ test('phone and Mac converge through the service, and device-only records stay p
  assert.ok((await phone.getAll()).every(r=>r.id==='reminders'||!r.dirty),'synced records are marked clean');
  phone.close();mac.close();
 });
+
+test('independent offline dhikr actions from two devices converge after syncing',async()=>{
+ const {dhikrCounts}=await import('../src/azkar.js');
+ const db=memDb(),call=async body=>applySync(db,body.push,body.since),isValid=()=>true;
+ const phone=await createStore('dhikr-phone'),mac=await createStore('dhikr-mac');
+ const day='2026-12-17';
+ for(const [store,id] of [[phone,'phone'],[mac,'mac']]){
+  await store.putRecord(`dhikr-action:${day}:${id}`,'local',{set:'morning',item:'h83'});
+  await syncOnce({store,call,isValid});
+ }
+ await syncOnce({store:phone,call,isValid});
+ for(const store of [phone,mac]){
+  assert.equal(dhikrCounts(await store.getAll(),day).morning.h83,2);
+  store.close();
+ }
+});

@@ -2,7 +2,7 @@
   "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيّاً": "raditu billahi rabba, wa bil-islami dina, wa bi-muhammadin sallallahu 'alayhi wa sallama nabiyya",
   "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ": "astaghfirullah wa atubu ilayh",
   "لَا إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ، وَلاَ نَعْبُدُ إِلاَّ إِيَّاهُ, لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلاَّ اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الكَافِرُونَ": "la ilaha illa allah wahdahu la sharika lah. lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir. la hawla wa la quwwata illa billah. la ilaha illa allah wa la na'budu illa iyyah. lahun-ni'mah wa lahul-fadl wa lahuth-thana'ul-hasan. la ilaha illa allah mukhlisina lahud-dina wa law karihal-kafirun",
-  "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا": "bismika allahumma amutu wa ahya",
+  "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا": "Bismika Allaahumma amootu wa ahyaa.",
   "الْحَمْدُ للَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا، وَإِلَيْهِ النُّشُورُ": "alhamdulillahilladhi ahyana ba'da ma amatana wa ilayhin-nushur",
   "(بِسْمِ اللَّهِ)": "bismillah",
   "(غُفْرَانَكَ)": "ghufranak",
@@ -16,5 +16,13 @@
   "أَسْتَوْدِعُ اللَّهَ دِينَكَ، وَأَمَانَتَكَ، وَخَوَاتِيمَ عَمَلِكَ": "astawdi'ullaha dinaka, wa amanataka, wa khawatima 'amalik",
   "زَوَّدَكَ اللَّهُ التَّقْوَى، وَغَفَرَ ذَنْبَكَ، وَيَسَّرَ لَكَ الخَيْرَ حَيْثُ ما كُنْتَ": "zawwadakallahut-taqwa, wa ghafara dhanbaka, wa yassara lakal-khayra haythuma kunta",
   "سُبْحَانَ اللَّهِ!": "subhanallah",
-  "اللَّهُ أَكْبَرُ!": "allahu akbar"
+  "اللَّهُ أَكْبَرُ!": "allahu akbar",
+  "أَسْتَغْفِرُ اللَّهَ اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ": "Astaghfirullaah. Allaahumma anta as-salaamu, wa minka as-salaamu, tabaarakta yaa dhal-jalaali wal-ikraam.",
+  "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ": "Subhaanallaah, alhamdulillaah, Allaahu akbar. Laa ilaaha illa Allaahu wahdahu laa shareeka lah. Lahul-mulku wa lahul-hamdu wa huwa 'alaa kulli shay'in qadeer.",
+  "حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيهِ تَوَكَّلتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ": "Hasbiyallaahu laa ilaaha illaa huwa, 'alayhi tawakkaltu wa huwa rabbul-'arshil-'azeem.",
+  "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً": "Allaahumma innee as'aluka 'ilman naafi'an, wa rizqan tayyiban, wa 'amalan mutaqabbalan.",
+  "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ": "Allaahumma qinee 'adhaabaka yawma tab'athu 'ibaadak.",
+  "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَاللَّهُ أَكْبَرُ": "Subhaanallaah, alhamdulillaah, Allaahu akbar.",
+  "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا ، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.": "Allaahumma bika asbahnaa, wa bika amsaynaa, wa bika nahyaa, wa bika namootu, wa ilaykal-maseer.",
+  "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.": "Allaahumma bika amsaynaa, wa bika asbahnaa, wa bika nahyaa, wa bika namootu, wa ilaykan-nushoor."
 }

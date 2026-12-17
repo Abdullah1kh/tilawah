@@ -42,6 +42,13 @@ test('only the paired phone can change reminders',async()=>{
 test('library sync: a link code reads and replaces its own document; older copies cannot overwrite newer',async()=>{
  const kv=new Map(),env={ALLOWED_ORIGINS:'https://abdullah1kh.github.io',REMINDERS:{get:async(k,t)=>kv.has(k)?(t==='json'?JSON.parse(kv.get(k)):kv.get(k)):null,put:async(k,v)=>kv.set(k,v),delete:async k=>kv.delete(k)}};
  const call=(path,body)=>handle(new Request('https://w.dev'+path,{method:'POST',headers:{Origin:'https://abdullah1kh.github.io'},body:JSON.stringify(body)}),env);
+ env.REMINDERS.legacy=async(space,record)=>{
+  const old=kv.get(space);
+  if(!record)return {data:old||{updatedAt:0,library:null}};
+  if(old&&old.updatedAt>record.updatedAt)return {data:old,conflict:true};
+  kv.set(space,record);
+  return {data:{ok:true}};
+ };
  const key='ABCDEFGHIJKLMNOPQRSTUVWX',library={collections:[{id:'x',items:[]}]};
  assert.equal((await call('/library/get',{key:'short'})).status,400);
  assert.deepEqual(await (await call('/library/get',{key})).json(),{updatedAt:0,library:null});

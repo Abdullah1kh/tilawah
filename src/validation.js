@@ -18,7 +18,11 @@ export function validRecord(r,quran){
     if(r.id==='local-defaults')return zone(d.timezone);
     if(r.id==='coords')return Number.isFinite(d.lat)&&Math.abs(d.lat)<=90&&Number.isFinite(d.lng)&&Math.abs(d.lng)<=180;
     if(r.id==='sync')return d.off===true||(typeof d.key==='string'&&/^[A-Z2-7]{24}$/.test(d.key));
-    if(r.id==='dhikr-library')return Array.isArray(d.library?.collections)&&d.library.collections.every(c=>c&&typeof c.id==='string'&&Array.isArray(c.items)&&c.items.every(i=>i&&typeof i.id==='string'&&(i.repeat===undefined||Number.isInteger(i.repeat)&&i.repeat>=1&&i.repeat<=1000)));
+    const validCollection=c=>c&&typeof c.id==='string'&&Array.isArray(c.items)&&c.items.every(i=>i&&typeof i.id==='string'&&(i.repeat===undefined||Number.isInteger(i.repeat)&&i.repeat>=1&&i.repeat<=1000));
+    const safeId=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id)&&!['__proto__','constructor','prototype'].includes(id);
+    if(r.id.startsWith('dhikr-action:'))return safeId(d.set)&&(d.item===undefined||safeId(d.item));
+    if(r.id.startsWith('dhikr-collection:'))return d.removed===true||(validCollection(d.collection)&&r.id==='dhikr-collection:'+d.collection.id);
+    if(r.id==='dhikr-library')return Array.isArray(d.library?.collections)&&d.library.collections.every(validCollection);
     if(r.id.startsWith('time:'))return Number.isSafeInteger(d.seconds)&&d.seconds>=0;
     return true;
    default:return false;

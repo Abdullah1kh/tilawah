@@ -57,7 +57,11 @@ const wordBoundaries = {
  wajAAalnamuslimayni:'wajAAalna muslimayni',
  ommatanmuslimatan:'ommatan muslimatan',
  watubAAalayna:'watub AAalayna',
- atinafee:'atina fee',
+ atinafee:'aatinaa fee',
+ thahabamughadiban:'thahaba mughaadiban',
+ AAalayhifanada:'AAalayhi fanaadaa',
+ aththulumatian:'aththulumaati an',
+ inneekuntu:'innee kuntu',
  'al-akhiratihasanatan':'al-akhirati hasanatan',
 };
 export const formatSimpleRoman=text=>cleanTransliteration(

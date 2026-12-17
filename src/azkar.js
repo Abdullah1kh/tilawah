@@ -14,7 +14,7 @@ export function withNewCollections(builtin,library){
  return {...library,collections:[...library.collections,...defaultLibrary(builtin).collections.filter(c=>!have.has(c.id))]};
 }
 export function resolve(builtin,library){
- return withNewCollections(builtin,library).collections.map(c=>({...c,items:c.items.map(i=>{const b=i.ref?builtin.items[i.ref]:null;return {repeat:1,source:'',...b,...i,custom:!b};}).filter(i=>i.arabic||i.english)}));
+ return withNewCollections(builtin,library).collections.map(c=>({...c,items:c.items.map(i=>{const b=i.ref?builtin.items[i.ref]:null;return {repeat:1,source:'',...b,...(c.id==='evening'?b?.evening:null),...i,custom:!b};}).filter(i=>(i.arabic||i.english)&&(c.id!=='bukhari-muslim'||i.custom||/Bukhari|Muslim/.test(i.source)))}));
 }
 // Earlier versions hid dhikr by numeric Hisn al-Muslim id per set; 'salah' covered every prayer.
 export function migrateHidden(library,hidden={}){
@@ -55,4 +55,19 @@ export function suggestedSets(now,t){
  if(now<t.isha)return ['maghrib','evening'];
  if(now<t.bedtime)return ['isha'];
  return ['sleep'];
+}
+
+export function dhikrCounts(records,day){
+ const legacy=records.find(r=>r.id===`azkar:${day}`);
+ const counts=structuredClone(legacy?.data||{});
+ const actions=records.filter(r=>r.id.startsWith(`dhikr-action:${day}:`))
+  .sort((a,b)=>a.updatedAt-b.updatedAt||a.id.localeCompare(b.id));
+ for(const {data:{set,item}} of actions){
+  if(!item){delete counts[set];continue;}
+  if(!Object.hasOwn(counts,set))Object.defineProperty(counts,set,{value:{},enumerable:true,configurable:true,writable:true});
+  const setCounts=counts[set];
+  const count=Object.hasOwn(setCounts,item)?Number(setCounts[item])||0:0;
+  Object.defineProperty(setCounts,item,{value:count+1,enumerable:true,configurable:true,writable:true});
+ }
+ return counts;
 }

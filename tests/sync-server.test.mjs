@@ -33,3 +33,25 @@ test('a rejected older push gets the newer copy back even if already pulled',()=
  const res=applySync(db,[rec('position',10,{surah:1})],c);
  assert.deepEqual(res.records.map(r=>r.data),[{surah:5}]);
 });
+
+test('rotation retains records and revokes the old space, deletion revokes the replacement',async()=>{
+ const {DatabaseSync}=await import('node:sqlite');
+ const {sqlDb,changeSpace,spaceRevoked}=await import('../reminders/sync.js');
+ const sqlite=new DatabaseSync(':memory:');
+ const sql={exec(query,...bindings){
+  const statement=sqlite.prepare(query);
+  if(!statement.columns().length){statement.run(...bindings);return {};}
+  return {one:()=>statement.get(...bindings),toArray:()=>statement.all(...bindings)};
+ }};
+ applySync(sqlDb(sql,'old'),[rec('position',10,{surah:2})],0);
+ assert.equal(changeSpace(sql,'old','new'),'ok');
+ assert.equal(changeSpace(sql,'old','new'),'ok');
+ assert.equal(changeSpace(sql,'old','different'),'revoked');
+ assert.equal(spaceRevoked(sql,'old'),true);
+ assert.equal(applySync(sqlDb(sql,'new'),[],0).records[0].data.surah,2);
+ assert.equal(changeSpace(sql,'new'),'ok');
+ assert.equal(changeSpace(sql,'new'),'ok');
+ assert.equal(spaceRevoked(sql,'new'),true);
+ assert.equal(applySync(sqlDb(sql,'new'),[],0).records.length,0);
+ sqlite.close();
+});

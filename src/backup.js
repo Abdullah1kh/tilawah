@@ -1,6 +1,6 @@
 const PORTABLE=new Set(['settings','position','dhikr-library','dhikr-choice']);
 const portable=r=>r&&typeof r.id==='string'&&(
- PORTABLE.has(r.id)||/^(event|note|bookmark|azkar|tasbih|time|sunnah):/.test(r.id)
+ PORTABLE.has(r.id)||/^(event|note|bookmark|azkar|tasbih|time|sunnah|dhikr-action|dhikr-collection):/.test(r.id)
 );
 export function makeBackup(records,now=Date.now()){
  return JSON.stringify({app:'tilawah',version:1,exportedAt:now,records:records.filter(r=>portable(r)).map(({dirty,...r})=>r)});

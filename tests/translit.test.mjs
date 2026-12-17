@@ -24,5 +24,5 @@ test('common dhikr read the way they are taught',()=>{
 test('Simple Roman preserves corrected Quranic dua word boundaries',async()=>{
  const {formatSimpleRoman}=await import('../src/texts.js');
  assert.equal(formatSimpleRoman('ibraheemualqawaAAida rabbanataqabbal'),"ibraheemu alqawa'ida rabbana taqabbal");
- assert.equal(formatSimpleRoman('atinafee al-akhiratihasanatan'),'atina fee al-akhirati hasanatan');
+ assert.equal(formatSimpleRoman('atinafee al-akhiratihasanatan'),'aatinaa fee al-akhirati hasanatan');
 });
