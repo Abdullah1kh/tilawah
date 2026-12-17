@@ -415,7 +415,7 @@ function bind(){
  const area=$('.ayah-view');if(area){let x0=0,y0=0;area.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});area.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.6)(dx<0?$('#read-next'):$('#read-prev'))?.click();},{passive:true});}
  document.querySelectorAll('[data-azkar]').forEach(el=>el.onclick=()=>openAzkar(el.dataset.azkar));
  $('[data-azkar-list]')?.addEventListener('click',()=>openAzkar(null));
- document.querySelectorAll('[data-dhikr]').forEach(li=>li.onclick=e=>{if(!e.target.closest('details'))tapDhikr(li);});
+ document.querySelectorAll('[data-dhikr]').forEach(li=>li.onclick=e=>{if(!e.target.closest('details,a'))tapDhikr(li);});
  document.querySelectorAll('[data-group]').forEach(el=>el.onclick=()=>{dhikrGroup=el.dataset.group;render();});
  $('#new-collection')?.addEventListener('click',()=>editCollection(null));
  $('#edit-collection')?.addEventListener('click',()=>{editing=!editing;render();window.scrollTo(0,0);});
