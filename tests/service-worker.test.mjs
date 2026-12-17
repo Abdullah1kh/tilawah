@@ -9,6 +9,6 @@ test('offline cache supports a repository subpath without intercepting other app
  try{await mkdir(join(dir,'dist'));await writeFile(join(dir,'dist/index.html'),'test');
  execFileSync(process.execPath,[resolve('scripts/build-sw.mjs')],{cwd:dir,env:{...process.env,BASE_PATH:'/tilawah/'}});
  const sw=await readFile(join(dir,'dist/sw.js'),'utf8');
- assert.ok(sw.includes('"/tilawah/index.html"'));assert.ok(sw.includes("url.pathname.startsWith(BASE)"));assert.ok(sw.includes("caches.match(BASE+'index.html')"));
+ assert.ok(sw.includes('"/tilawah/index.html"'));assert.ok(sw.includes("url.pathname.startsWith(BASE)"));assert.ok(sw.includes("cache.match(BASE+'index.html')"));
  }finally{await rm(dir,{recursive:true,force:true});}
 });

@@ -10,15 +10,23 @@ async function verifiedFile(name) {
  const cache = await caches.open(cacheName);
  const url = source + name;
  const cached = await cache.match(url);
- if (cached) return cached.arrayBuffer();
- const response = await fetch(url);
+ if(cached){
+  const bytes=await cached.arrayBuffer();
+  if(await matchesSource(name,bytes))return bytes;
+  await cache.delete(url);
+ }
+ const response = await fetch(url,{cache:'reload'});
  if (!response.ok) throw new Error('Pakistani Mushaf download failed');
  const bytes = await response.arrayBuffer();
+ if (!await matchesSource(name,bytes)) throw new Error('Pakistani Mushaf source changed');
+ await cache.put(url,new Response(bytes));
+ return bytes;
+}
+
+async function matchesSource(name,bytes){
  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
  const hex = Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
- if (hex !== checksums[name]) throw new Error('Pakistani Mushaf source changed');
- await cache.put(url, new Response(bytes));
- return bytes;
+ return hex===checksums[name];
 }
 
 function markedText(element) {
@@ -62,4 +70,12 @@ export async function downloadPakistaniMushaf(surahs, progress) {
   await Promise.all(group.map(s => loadPakistaniChapter(s.id, s.verses.length)));
   progress(start + group.length);
  }
+}
+
+
+export async function hasPakistaniFiles(){
+ if(!('caches' in globalThis))return false;
+ const cache=await caches.open(cacheName);
+ const urls=new Set((await cache.keys()).map(request=>request.url));
+ return Object.keys(checksums).every(name=>urls.has(source+name));
 }

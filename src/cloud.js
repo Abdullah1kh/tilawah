@@ -22,7 +22,7 @@ export async function connectCloud(config,store,onStatus,onChange,validate=()=>t
    const cursor=all.find(r=>r.id==='syncmeta')?.data.cursor||0;
    const snap=await getDocs(cursor?query(path,where('syncedAt','>=',Timestamp.fromMillis(Math.max(0,cursor-1000)))):path);
    const remote=snap.docs.map(d=>({id:d.id,...d.data()}));
-   await store.mergeRemote(remote.map(({syncedAt,...r})=>r));
+   await store.mergeRemote(remote.map(({syncedAt,...r})=>r).filter(validate));
    const latest=Math.max(cursor,...remote.map(r=>r.syncedAt?.toMillis()||0));
    if(latest>cursor)await store.putRecord('syncmeta','local',{cursor:latest});
    for(const r of (await store.getAll()).filter(r=>r.dirty&&r.kind!=='local'&&validate(r))){

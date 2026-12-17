@@ -78,3 +78,7 @@ dialog.sheet{padding-bottom:0;overflow:auto}.sheet .surah-list{padding-bottom:24
 .today-goal .hasanat-icon{--hasanat-cutout:var(--green);font-size:14px;vertical-align:-2px}
 .journey-hero>.hasanat-icon{--hasanat-cutout:var(--green);color:var(--card);opacity:.85}
 .flash .hasanat-icon{--hasanat-cutout:var(--gold);font-size:15px;margin-inline-end:5px;vertical-align:-2px}
+
+.settings .setting-row select,.settings .setting-row input{min-height:44px}
+@media(max-width:760px){.settings .setting-row select{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#notice,.goal-line span,.mini-bar span{transition:none}}

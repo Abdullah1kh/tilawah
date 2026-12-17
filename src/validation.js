@@ -11,9 +11,16 @@ export function validRecord(r,quran){
    case 'note':return verse(d.verse)&&typeof d.text==='string'&&d.text.length<=10000;
    case 'bookmark':return verse(d.verse)&&typeof d.active==='boolean';
    case 'position':return verse(`${d.surah}:${d.ayah}`);
-   case 'settings':return zone(d.timezone)&&goal(d.goal)&&goal(d.previousGoal)&&day(d.goalEffective)&&['light','dark','auto'].includes(d.theme)&&[30,36,44].includes(d.fontSize);
+   case 'settings':return (d.script===undefined||['indopak','paktype','uthmani'].includes(d.script))&&[d.quranRoman,d.duaRoman].every(mode=>mode===undefined||mode==='simple'||mode==='off')&&(d.hijriOffset===undefined||[-2,-1,0,1,2].includes(d.hijriOffset))&&zone(d.timezone)&&goal(d.goal)&&goal(d.previousGoal)&&day(d.goalEffective)&&['light','dark','auto'].includes(d.theme)&&[30,36,44].includes(d.fontSize);
    case 'reminder':return zone(d.timezone)&&typeof d.enabled==='boolean'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)&&typeof d.token==='string';
-   case 'local':return r.id!=='local-defaults'||zone(d.timezone);
+   case 'local':
+    if(typeof d!=='object'||Array.isArray(d))return false;
+    if(r.id==='local-defaults')return zone(d.timezone);
+    if(r.id==='coords')return Number.isFinite(d.lat)&&Math.abs(d.lat)<=90&&Number.isFinite(d.lng)&&Math.abs(d.lng)<=180;
+    if(r.id==='sync')return d.off===true||(typeof d.key==='string'&&/^[A-Z2-7]{24}$/.test(d.key));
+    if(r.id==='dhikr-library')return Array.isArray(d.library?.collections)&&d.library.collections.every(c=>c&&typeof c.id==='string'&&Array.isArray(c.items)&&c.items.every(i=>i&&typeof i.id==='string'&&(i.repeat===undefined||Number.isInteger(i.repeat)&&i.repeat>=1&&i.repeat<=1000)));
+    if(r.id.startsWith('time:'))return Number.isSafeInteger(d.seconds)&&d.seconds>=0;
+    return true;
    default:return false;
   }
  }catch{return false;}

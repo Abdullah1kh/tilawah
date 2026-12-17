@@ -19,6 +19,18 @@ export async function createStore(name='tilawah-v1') {
    for(const r of remote){const old=await tx.store.get(r.id);const merged=mergeRecords(old?[old]:[],[r])[0];if(merged!==old)await tx.store.put(merged);}
    await tx.done;
   },
+  async restoreBackup(items){
+   const tx=db.transaction('records','readwrite',{durability:'strict'});
+   let restored=0;
+   for(const item of items){
+    const old=await tx.store.get(item.id);
+    if(old&&old.updatedAt>=item.updatedAt)continue;
+    await tx.store.put({...item,dirty:true});
+    restored++;
+   }
+   await tx.done;
+   return restored;
+  },
   async acknowledge(id,version){
    const tx=db.transaction('records','readwrite',{durability:'strict'});
    const r=await tx.store.get(id);if(r)await tx.store.put(ackRecord(r,version));

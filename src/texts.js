@@ -50,15 +50,36 @@ const verifyTransliteration = d => verifySnapshot(
  d.translations.map(t => t.text),
  '7a56b46810745bb0caf13aecc9128312dcc3499e06b1a6ba55a11f99fddccee2',
 );
-const formatTransliteration = rows => rows.map(text => cleanTransliteration(text).replace(/[ʿʾ]/g, "'"));
-async function readTransliteration(){
- const cache = await caches.open(REMOTE_CACHE);
- const saved = await cache.match(TRANSLIT_URL);
- return saved ? saved.json() : get(TRANSLIT_URL);
+// Split confirmed word joins in resource 57 against the Arabic ayah.
+const wordBoundaries = {
+ ibraheemualqawaAAida:'ibraheemu alqawaAAida',
+ rabbanataqabbal:'rabbana taqabbal',
+ wajAAalnamuslimayni:'wajAAalna muslimayni',
+ ommatanmuslimatan:'ommatan muslimatan',
+ watubAAalayna:'watub AAalayna',
+ atinafee:'atina fee',
+ 'al-akhiratihasanatan':'al-akhirati hasanatan',
+};
+export const formatSimpleRoman=text=>cleanTransliteration(
+ text.replace(/\S+/g,word=>Object.hasOwn(wordBoundaries,word)?wordBoundaries[word]:word),
+).replace(/[ʿʾ]/g,"'");
+const formatTransliteration = rows => rows.map(formatSimpleRoman);
+export const loadTranslit=()=>translit??=downloadTransliteration()
+ .catch(error=>{translit=null;throw error;});
+
+export async function hasTransliteration(){
+ if(!('caches' in globalThis))return false;
+ const cached=await (await caches.open(REMOTE_CACHE)).match(TRANSLIT_URL);
+ if(!cached)return false;
+ try{await cached.json().then(verifyTransliteration);return true;}catch{return false;}
 }
 
-export const loadTranslit=()=>translit??=readTransliteration().then(verifyTransliteration)
- .then(formatTransliteration).catch(error=>{translit=null;throw error;});
+export async function hasIndopakFiles(){
+ if(!('caches' in globalThis))return false;
+ const cache=await caches.open(REMOTE_CACHE);
+ const [text,font]=await Promise.all([cache.match(INDOPAK_URL),cache.match(INDOPAK_FONT)]);
+ return Boolean(text&&font);
+}
 
 // Both script packs share one copy of the verse-indexed Simple Roman text.
 export async function downloadTransliteration(){
@@ -67,8 +88,7 @@ export async function downloadTransliteration(){
  if (cached) {
   try {
    const rows = await cached.json().then(verifyTransliteration);
-   translit = Promise.resolve(formatTransliteration(rows));
-   return;
+   return formatTransliteration(rows);
   } catch {
    // Replace an incomplete or stale copy with a fresh, verified response.
   }
@@ -77,5 +97,7 @@ export async function downloadTransliteration(){
  if (!response.ok) throw new Error('Could not download Simple Roman');
  const rows = await response.clone().json().then(verifyTransliteration);
  await cache.put(TRANSLIT_URL,response);
- translit = Promise.resolve(formatTransliteration(rows));
+ const formatted=formatTransliteration(rows);
+ translit=Promise.resolve(formatted);
+ return formatted;
 }
