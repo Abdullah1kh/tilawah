@@ -1,11 +1,9 @@
-# Tilawah app design
+# Tilawah design
 
-Mode: Operate for navigation; Read for the Quran. User-approved structure: Today · Quran · Saved.
+Tilawah puts reading first on the phone and uses the same navigation on desktop. Cream, plum and brass distinguish the daily reading desk, with deeper surfaces for Night. Georgia introduces major headings. The interface uses the platform sans and preserves the Quran fonts and text as delivered by their sources.
 
-Retain forest green, warm paper and Amiri Quran. System sans for familiar phone controls and Georgia for English reading. Remove marketing headings from the reader. Use a compact sticky surah toolbar, uninterrupted verse rows, a discreet reading-position indicator and a single finish-session action. No cards around individual verses. Verse actions expand inline; note editing uses a focused sheet that preserves failed drafts.
+Today opens with one full-width reading panel containing the saved ayah, daily goal and primary action. Below it, the routine and last seven days are distinct sections. Quran starts with direct ayah lookup, followed by resume and the offline Colour Tajweed reader.
 
-Today contains a greeting/date, a prominent Continue reading action with the actual saved reference, a daily goal progress bar, a seven-day activity strip and a link to the full Journey. Settings is a secondary action. Bottom navigation has three 44px+ touch targets and respects phone safe areas. Desktop keeps the same model with a narrow sidebar and readable content measure.
+Five labeled destinations stay visible at comfortable touch sizes. The original navigation icons use a 24-unit grid, consistent rounded strokes, and a filled background for the selected destination. The leaf heart marks estimated hasanat. The one-ayah view gives Arabic and translation the central reading measure, with a stable timer, goal, and reading controls. Translation visibility can be toggled during a session without interrupting progress.
 
-Reading position is saved independently of reading credit. Sessions confirm a contiguous range within one surah, and only newly confirmed ayahs count by default. Closing and reopening restores a draft session; choosing another surah explicitly starts a new range. A completed-session summary reports actual new readings and estimated hasanat. No scroll-based reward counting.
-
-Native signing is documentation/exploration only in this revision. The existing web installation, URL, cache scope and data store remain unchanged.
+Preferences, local records, sync, PDF rendering and existing offline packs use their current data and behavior.
