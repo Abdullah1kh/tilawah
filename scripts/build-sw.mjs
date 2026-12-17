@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 const base=process.env.BASE_PATH||'/';
 if(!/^\/[a-zA-Z0-9_/-]*$/.test(base)||!base.endsWith('/'))throw new Error('BASE_PATH must be a slash-delimited URL path');
 const names=await readdir('dist',{recursive:true}),assets=[];
-for(const name of names){if(!name.includes('.')||name==='sw.js'||name.endsWith('.map')||/Phosphor-[^/]*\.(svg|ttf|woff)$/.test(name))continue;try{await readFile(`dist/${name}`);assets.push(name);}catch{}}
+for(const name of names){if(name.startsWith('data/academy/')&&name.endsWith('.pdf'))continue;if(!name.includes('.')||name==='sw.js'||name.endsWith('.map')||/Phosphor-[^/]*\.(svg|ttf|woff)$/.test(name))continue;try{await readFile(`dist/${name}`);assets.push(name);}catch{}}
 const version=createHash('sha256').update((await Promise.all(assets.map(a=>readFile('dist/'+a)))).map(b=>createHash('sha256').update(b).digest('hex')).join('')).digest('hex').slice(0,12);
 const prefix='tilawah-'+base.replaceAll('/','_')+'-';
 await writeFile('dist/sw.js',`const BASE=${JSON.stringify(base)},PREFIX=${JSON.stringify(prefix)},CACHE=PREFIX+'${version}';

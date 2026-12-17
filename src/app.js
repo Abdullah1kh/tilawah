@@ -66,9 +66,9 @@ function updateStatus(s){status=s;const el=$('#sync-status');if(el){el.textConte
 function render(){
  const set=settings(),dt=set.theme==='auto'?dayTimes():null;document.documentElement.dataset.theme=dt?(Date.now()>=dt.maghrib||Date.now()<dt.fajr?'dark':'light'):set.theme;document.documentElement.style.setProperty('--arabic-size',`${set.fontSize}px`);
  const navigation=[['today','house','Today'],['quran','book-open','Quran'],['azkar','hands-praying','Dhikr'],['profile','user-circle','Profile'],['settings','gear-six','Settings']];
- const tab=view==='read'?'quran':view==='tasbih'?'azkar':view,reading=view==='read';
+ const tab=view==='read'||view==='academy'?'quran':view==='tasbih'?'azkar':view,reading=view==='read';
  $('#app').innerHTML=`<aside class="sidebar"><a href="#today" class="brand" aria-label="Tilawah home"><img src="${base}icon.svg" alt=""/><span>Tilawah<small>YOUR DAILY CONNECTION</small></span></a><nav aria-label="Main navigation">${navigation.map(([id,i,label])=>`<button data-view="${id}" class="nav-item ${tab===id?'active':''}" ${tab===id?'aria-current="page"':''}>${tabIcon(i,tab===id)}<span>${label}</span></button>`).join('')}</nav></aside>
- <div class="workspace ${reading?'reading':''}">${reading?'':`<header class="topbar"><a href="#today" class="mobile-brand"><img src="${base}icon.svg" alt=""/>Tilawah</a><span class="desktop-kicker"></span><div class="top-actions"><span class="top-chip" title="Day streak">${icon('flame')}${stats().streak}</span><span class="top-chip" title="Estimated hasanat today">${hasanatIcon()}${hasanatOn(records,today()).toLocaleString()}</span></div></header>`}<main id="main" tabindex="-1">${view==='today'?todayPage():reading?readerPage():view==='quran'?quranPage():view==='azkar'?azkarPage():view==='tasbih'?tasbihPage():view==='profile'?profilePage():preferences()}</main>${reading?'':'<footer class="attribution">Arabic: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> and <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> (Indo-Pak, transliteration) · <a href="https://github.com/lateef-shaikh/pakistani-mushaf" target="_blank" rel="noopener">PakType source</a> · Translation by <a href="https://www.clearquran.com" target="_blank" rel="noopener">Talal Itani, ClearQuran.com</a></footer>'}</div>
+ <div class="workspace ${reading?'reading':''}">${reading?'':`<header class="topbar"><a href="#today" class="mobile-brand"><img src="${base}icon.svg" alt=""/>Tilawah</a><span class="desktop-kicker"></span><div class="top-actions"><span class="top-chip" title="Day streak">${icon('flame')}${stats().streak}</span><span class="top-chip" title="Estimated hasanat today">${hasanatIcon()}${hasanatOn(records,today()).toLocaleString()}</span></div></header>`}<main id="main" tabindex="-1">${view==='today'?todayPage():reading?readerPage():view==='quran'?quranPage():view==='academy'?academyPage():view==='azkar'?azkarPage():view==='tasbih'?tasbihPage():view==='profile'?profilePage():preferences()}</main>${reading?'':'<footer class="attribution">Arabic: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> and <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> (Indo-Pak, transliteration) · <a href="https://github.com/lateef-shaikh/pakistani-mushaf" target="_blank" rel="noopener">PakType source</a> · Translation by <a href="https://www.clearquran.com" target="_blank" rel="noopener">Talal Itani, ClearQuran.com</a></footer>'}</div>
  ${reading?'':`<nav class="mobile-nav" aria-label="Mobile navigation">${navigation.map(([id,i,label])=>`<button data-view="${id}" ${tab===id?'aria-current="page"':''} class="${tab===id?'active':''}">${tabIcon(i,tab===id)}<span>${label}</span></button>`).join('')}</nav>`}<dialog id="move-dialog" aria-labelledby="move-heading"></dialog>`;
  bind();
 }
@@ -343,7 +343,7 @@ function todayPage(){
 }
 function quranPage(){
  const s=quran.surahs[pickSurah-1],tabs=[['surah','Surah'],['para','Para'],['ayah','Ayah']];
- return `<section class="page-wrap"><h1>Quran</h1>${continueCard()}
+ return `<section class="page-wrap"><h1>Quran</h1><button class="secondary academy-entry" data-view="academy">${icon('book-open')}Her Quran Academy · Colour Tajweed</button>${continueCard()}
  <form id="ayah-reference" class="search-field"><input name="reference" aria-label="Surah and ayah" placeholder="Go to ayah, e.g. 2:255" required/><button class="secondary">Go</button></form>
  <div class="tabs" role="tablist" aria-label="Choose where to read">${tabs.map(([id,label])=>`<button type="button" role="tab" aria-selected="${pickTab===id}" data-pick="${id}" class="${pickTab===id?'active':''}">${label}</button>`).join('')}</div>
  ${pickTab==='surah'?`<label class="search-field">${icon('magnifying-glass')}<input id="surah-search" placeholder="Search surahs" aria-label="Search surahs"/></label><div class="surah-list">${quran.surahs.map(x=>`<button class="surah-row" data-place="${x.id}:1" data-find="${esc(`${x.id} ${x.englishName} ${x.meaning} ${x.name}`.toLowerCase())}"><span class="surah-number">${x.id}</span><span class="surah-row-title"><strong>${esc(x.englishName)}</strong><small>${esc(x.meaning||'')} · ${x.verses.length} ayahs</small></span><span class="surah-row-arabic" lang="ar" dir="rtl">${esc(x.name)}</span></button>`).join('')}</div>`
@@ -411,6 +411,20 @@ function preferences(){
  <form id="sync-link" class="search-field" onsubmit="event.preventDefault()"><input name="code" placeholder="Use a code from another device" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Recovery code"/><button class="secondary">Link</button></form><p class="muted">Use an existing recovery code to combine local progress with a verified cloud backup.</p>${syncKey()?'<button id="sync-unlink" class="text-button">Turn off online sync on this device</button> <button id="sync-rotate" class="text-button">Rotate recovery code</button> <button id="sync-delete" class="text-button danger">Delete cloud copy</button>':''}</section>
  <section class="panel"><h2>Keep Tilawah close.</h2><h3>Install on iPhone</h3><p>Open this address in Safari. Tap <strong>Share → Add to Home Screen → Add</strong>, then open the Tilawah icon. Let the first download finish before going offline.</p>${config.edition==='private'?'':'<h3>Install on Android</h3><p>Open in Chrome. Tap the browser menu → <strong>Add to Home screen</strong> or <strong>Install app</strong>, then confirm.</p>'}<button id="persist" class="secondary">${icon('device-mobile')}Protect offline storage</button><p class="muted">Normal locking, closing and restarting preserve saved data. Clearing website data removes the phone copy; signed-in users can restore synced progress.</p></section><details class="panel"><summary>About Tilawah & content credits</summary><p>Tilawah · تلاوة — Your daily connection with the Quran.</p><p>Free and open source, shared in the spirit of sadaqah jariyah. No ads, tracking, subscriptions or social feeds. Your notes remain private to your configured account.</p><p>Arabic text from <a href="https://tanzil.net">Tanzil</a>, unchanged. Translation by <a href="https://www.clearquran.com">Talal Itani, ClearQuran.com</a>, unchanged. Dataset compiled by <a href="https://github.com/risan/quran-json">Risan Bagja</a>. Amiri Quran font by Khaled Hosny.</p><p><a href="${base}data/LICENSE.txt">Full content licences</a>. App code: MIT. No affiliation with Quranly.</p></details></section>`;
 }
+let closeAcademyReader;
+function academyPage(){
+ return `<section class="page-wrap academy" id="academy-reader">
+  <button class="text-link back" data-view="quran">${icon('arrow-left')}Quran</button>
+  <h1>Colour Tajweed</h1><p class="muted">Her Quran Academy · 15-line Indo-Pak</p>
+  <div class="edit-bar"><label>Para <select id="academy-para">${juzStarts.map(j=>`<option value="${j.id}">${j.id}</option>`).join('')}</select></label>
+  <button class="secondary" id="academy-save">${icon('download-simple')}Download all 30</button></div>
+  <p class="muted" id="academy-progress" role="status"></p>
+  <div class="edit-bar"><button class="secondary" id="academy-prev" disabled>Previous</button>
+  <label>PDF page <input id="academy-page" type="number" min="1" value="1" disabled></label>
+  <button class="secondary" id="academy-next" disabled>Next</button></div>
+  <p class="muted" id="academy-status" role="status">Opening reader…</p><div id="academy-frame"></div>
+ </section>`;
+}
 function go(next){
  if(view==='read'&&next!=='read')endSession();
  if(next==='azkar')loadScripts('azkar');
@@ -418,6 +432,15 @@ function go(next){
  view=next;render();$('#main')?.focus({preventScroll:true});window.scrollTo(0,0);
 }
 function bind(){
+ closeAcademyReader?.();closeAcademyReader=null;
+ const academy=$('#academy-reader');
+ if(academy){
+  let para=juzOf(position().surah,position().ayah);
+  try{const last=JSON.parse(localStorage.getItem('tilawah-academy-place')||'null')?.para;if(Number.isInteger(last)&&last>=1&&last<=30)para=last;}catch{}
+  import('./academy-reader.js').then(({mountAcademyReader})=>{
+   if(academy.isConnected)closeAcademyReader=mountAcademyReader(academy,para);
+  }).catch(()=>{if(academy.isConnected)$('#academy-status').textContent='Could not load the Colour Tajweed reader.';});
+ }
  document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>go(el.dataset.view));
  document.querySelectorAll('a[href="#today"]').forEach(el=>el.onclick=e=>{e.preventDefault();go('today');});
  document.querySelectorAll('[data-start-reading]').forEach(el=>el.onclick=()=>startSession());
@@ -629,7 +652,7 @@ async function runSync(manual=false){
   const st=record('sync-state')?.data,cursor=st?.key===key?st.cursor:0;
   const {cursor:next,changed}=await syncOnce({store,cursor,isValid:r=>validRecord(r,quran),call:async body=>{const {status,data}=await syncCall('/records/sync',{key,...body});if(status!==200)throw Object.assign(new Error(data.error||`service error ${status}`),{status});return data;}});
   await store.putRecord('sync-state','local',{key,cursor:next,at:Date.now()});await refresh(false);
-  if(changed.length){azkarDay=null;if(view!=='tasbih')tasbihDay=null;if(view!=='read'&&!document.querySelector('dialog[open]'))render();}
+  if(changed.length){azkarDay=null;if(view!=='tasbih')tasbihDay=null;if(view!=='academy'&&view!=='read'&&!document.querySelector('dialog[open]'))render();}
   setSyncNote('');if(manual)toast(changed.length?`Synced: ${changed.length} updates from your other devices.`:'Synced. Everything is up to date.');
  }catch(e){setSyncNote(e.status===410?'Recovery code inactive · link a current code':'Sync paused · your data is safe on this phone');if(manual)toast('Could not sync: '+e.message);}
  finally{syncing=false;}

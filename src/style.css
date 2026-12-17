@@ -85,3 +85,8 @@ dialog.sheet{padding-bottom:0;overflow:auto}.sheet .surah-list{padding-bottom:24
 
 .roman-words{display:flex;flex-wrap:wrap;gap:.45rem .55rem;margin:1rem 0;padding:0;list-style:none}
 .roman-words li{background:var(--green-soft);border-radius:.4rem;padding:.3rem .55rem;color:var(--ink)}
+
+.academy-entry{margin-bottom:1rem}
+.academy label{display:inline-flex;align-items:center;gap:.5rem;font-size:.85rem}
+.academy select,.academy input{min-height:44px;max-width:5rem;padding:.4rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:.5rem}
+#academy-frame canvas{max-width:100%;height:auto;display:block;margin:auto;background:white}
