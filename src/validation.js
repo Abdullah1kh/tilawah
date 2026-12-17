@@ -11,7 +11,7 @@ export function validRecord(r,quran){
    case 'note':return verse(d.verse)&&typeof d.text==='string'&&d.text.length<=10000;
    case 'bookmark':return verse(d.verse)&&typeof d.active==='boolean';
    case 'position':return verse(`${d.surah}:${d.ayah}`);
-   case 'settings':return (d.script===undefined||['indopak','paktype','uthmani'].includes(d.script))&&[d.quranRoman,d.duaRoman].every(mode=>mode===undefined||mode==='simple'||mode==='off')&&(d.hijriOffset===undefined||[-2,-1,0,1,2].includes(d.hijriOffset))&&zone(d.timezone)&&goal(d.goal)&&goal(d.previousGoal)&&day(d.goalEffective)&&['light','dark','auto'].includes(d.theme)&&[30,36,44].includes(d.fontSize);
+   case 'settings':return (d.script===undefined||['indopak','paktype','uthmani'].includes(d.script))&&[d.quranRoman,d.duaRoman].every(mode=>mode===undefined||['simple','plain','words','off'].includes(mode))&&(d.hijriOffset===undefined||[-2,-1,0,1,2].includes(d.hijriOffset))&&zone(d.timezone)&&goal(d.goal)&&goal(d.previousGoal)&&day(d.goalEffective)&&['light','dark','auto'].includes(d.theme)&&[30,36,44].includes(d.fontSize);
    case 'reminder':return zone(d.timezone)&&typeof d.enabled==='boolean'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)&&typeof d.token==='string';
    case 'local':
     if(typeof d!=='object'||Array.isArray(d))return false;

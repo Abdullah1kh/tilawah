@@ -82,3 +82,6 @@ dialog.sheet{padding-bottom:0;overflow:auto}.sheet .surah-list{padding-bottom:24
 .settings .setting-row select,.settings .setting-row input{min-height:44px}
 @media(max-width:760px){.settings .setting-row select{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#notice,.goal-line span,.mini-bar span{transition:none}}
+
+.roman-words{display:flex;flex-wrap:wrap;gap:.45rem .55rem;margin:1rem 0;padding:0;list-style:none}
+.roman-words li{background:var(--green-soft);border-radius:.4rem;padding:.3rem .55rem;color:var(--ink)}
