@@ -302,3 +302,39 @@ a{text-underline-offset:.2em}
 @media(prefers-reduced-motion:reduce){
  .today-dock button:active>span,.reading-journal:active>.ph{transform:none}
 }
+
+.today-tools{margin-top:22px}
+.today-tools h2{margin:0 0 10px;font-size:1.2rem}
+.today-tools .today-dock{grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;border:1px solid var(--line);padding:1px;border-radius:17px;background:var(--line);overflow:hidden}
+.today-tools .today-dock button{background:var(--card);min-height:94px;align-content:center;padding:8px 4px;gap:8px;font-size:.82rem}
+.today-tools .today-dock button>span{width:41px;height:41px;border-radius:50%}
+.today-tools .today-dock button:is(:nth-child(2),:nth-child(3))>span{background:var(--cover);color:var(--cover-ink)}
+.quran-library .reading-journal{min-height:160px;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:10px;row-gap:5px;padding:18px 20px;background:linear-gradient(118deg,var(--card),var(--green-soft) 70%);border-radius:20px}
+.quran-library .reading-journal::after{display:none}
+.journal-copy{grid-row:1/3;z-index:1}
+.quran-library .journal-copy strong{font-size:clamp(1.65rem,6vw,2.7rem);margin:7px 0}
+.journal-arabic{z-index:1;text-align:right;text-wrap:balance}
+.journal-open{z-index:1;justify-self:end;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--green)}
+.journal-art{position:absolute;inset:0 0 0 auto;width:55%;z-index:-1;display:flex;align-items:end;justify-content:center;gap:7px;opacity:.48;pointer-events:none}
+.journal-art span{width:23%;height:54%;border:1px solid var(--gold);border-bottom:0;border-radius:100% 100% 0 0;background:color-mix(in srgb,var(--card) 45%,transparent)}
+.journal-art span:nth-child(2){width:36%;height:80%}
+.quran-index-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}
+.quran-index-head h2{font-size:1.25rem;margin:0}
+.quran-index-head .library-tabs{margin:0;min-width:min(195px,66%)}
+.quran-library .quran-browser{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.quran-library .quran-index{display:contents}
+.quran-library .quran-shortcuts{grid-row:3;grid-column:1;position:static}
+.quran-library .quran-shortcuts button{width:100%}
+.quran-library .quran-lookup .search-field{margin:0}
+@media(min-width:960px){
+ .quran-library .quran-browser{grid-template-columns:minmax(0,1.7fr) minmax(210px,1fr);column-gap:24px}
+ .quran-library .quran-index{display:block;grid-row:1;grid-column:1}
+ .quran-library .quran-shortcuts{grid-row:1;grid-column:2;position:sticky;top:18px}
+ .today-tools .today-dock{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+
+.quran-library .search-field input{min-width:0}
+.quran-library .academy-entry span{min-width:0;white-space:normal}
+
+.quran-index-head .library-tabs{grid-auto-columns:minmax(0,1fr);width:195px;min-width:0}
+.quran-index-head .library-tabs button{padding-inline:4px;min-width:0}

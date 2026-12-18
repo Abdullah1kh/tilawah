@@ -428,11 +428,20 @@ function todayPage(){
  }).join('');
  return `<section class="page-wrap today">
  <header class="today-heading today-date"><p>${esc(date)} <span>·</span> ${esc(hijriLabel(hijriToday()))}</p><h1>Assalamu alaikum.</h1></header>
- <div class="today-dock" aria-label="Daily shortcuts">${[['quran','book-open','Browse Quran'],['azkar','hands-praying','Dhikr & Duas'],['tasbih','hand-tap','Tasbih'],['profile','user-circle','Progress']].map(([id,glyph,label])=>`<button data-view="${id}"><span>${icon(glyph)}</span>${label}</button>`).join('')}</div>
+
  <div class="today-primary"><div class="reading-home"><div class="resume-place"><div><h2>${esc(surah.englishName)}</h2><p>Ayah ${p.ayah} · Para ${juzOf(p.surah,p.ayah)}</p></div><span class="resume-script" lang="ar" dir="rtl">${esc(surah.name)}</span></div>
  ${todayGoal()}
  <button class="resume-row" data-start-reading><strong>${fresh?'Start reading':'Continue reading'}</strong><span class="resume-arrow">${icon('arrow-right')}</span></button></div>
  <aside class="today-actions" aria-label="Prayer times">${prayerCard()}</aside></div>
+ <section class="today-tools" aria-labelledby="today-tools-label"><h2 id="today-tools-label">Your worship</h2>
+ <div class="today-dock">${[
+  ['view','quran','book-open','Quran'],
+  ['azkar','tahajjud','moon-stars','Night prayers'],
+  ['azkar','sleep','bed','Bedtime dhikr'],
+  ['view','azkar','hands-praying','Dhikr'],
+  ['library','dua','book-open-text','Duas'],
+  ['view','tasbih','hand-tap','Tasbih'],
+ ].map(([action,id,glyph,label])=>`<button data-${action}="${id}"><span>${icon(glyph)}</span>${label}</button>`).join('')}</div></section>
  <div class="daily-layout"><section class="daily-routines" aria-labelledby="routines-heading"><div class="section-heading"><h2 id="routines-heading">Your routine</h2><button class="text-link" data-view="azkar">All dhikr ${icon('arrow-right')}</button></div>${routines||'<p class="muted">Open Dhikr to choose a collection.</p>'}</section>
  <section class="daily-week" aria-labelledby="week-heading"><div class="section-heading"><h2 id="week-heading">Last 7 days</h2><button class="text-link" data-view="profile">View profile ${icon('arrow-right')}</button></div>${weekStrip(stats(),7)}<p class="muted">A filled day means you reached your goal.</p></section></div>
  ${ramadanCard()}${specialCards()}${sunnahCards()}</section>`;
@@ -441,15 +450,19 @@ function quranPage(){
  const last=position(),lastSurah=quran.surahs[last.surah-1];
  const s=quran.surahs[pickSurah-1],tabs=[['surah','Surah'],['para','Para'],['ayah','Ayah']];
  return `<section class="page-wrap quran-library"><h1>Quran</h1>
- <button class="reading-journal" data-start-reading><span><span class="journal-label">${record('position')?'Last read':'Start reading'}</span><strong>${esc(lastSurah.englishName)}</strong><small>Ayah ${last.ayah} · Para ${juzOf(last.surah,last.ayah)}</small></span><span class="journal-arabic" lang="ar" dir="rtl">${esc(lastSurah.name)}</span>${icon('arrow-right')}</button>
- <div class="quran-browser"><aside class="quran-shortcuts"><form id="ayah-reference" class="search-field" novalidate><input name="reference" aria-label="Surah and ayah" placeholder="Go to ayah, e.g. 2:255" aria-describedby="ayah-error" required/><button class="primary">Go</button></form><p id="ayah-error" class="content-message field-error" role="status" hidden></p>
- <div class="quran-entry">
- <button class="secondary academy-entry" data-view="academy">${icon('book-open')}<span><strong>Colour Tajweed</strong><small>Her Quran Academy · 15-line Indo-Pak</small></span>${icon('arrow-right')}</button></div></aside>
- <div class="quran-index"><div class="tabs library-tabs" role="group" aria-label="Choose where to read">${tabs.map(([id,label])=>`<button type="button" aria-pressed="${pickTab===id}" data-pick="${id}" class="${pickTab===id?'active':''}">${label}</button>`).join('')}</div>
+ <button class="reading-journal" data-start-reading>
+  <span class="journal-art" aria-hidden="true"><span></span><span></span><span></span></span>
+  <span class="journal-copy"><span class="journal-label">${record('position')?'Last read':'Start reading'}</span>
+  <strong>${esc(lastSurah.englishName)}</strong><small>Ayah ${last.ayah} · Para ${juzOf(last.surah,last.ayah)}</small></span>
+  <span class="journal-arabic" lang="ar" dir="rtl">${esc(lastSurah.name)}</span><span class="journal-open">${icon('arrow-right')}</span>
+ </button>
+ <div class="quran-browser">
+ <div class="quran-index"><header class="quran-index-head"><h2>Browse</h2><div class="tabs library-tabs" role="group" aria-label="Choose where to read">${tabs.map(([id,label])=>`<button type="button" aria-pressed="${pickTab===id}" data-pick="${id}" class="${pickTab===id?'active':''}">${label}</button>`).join('')}</div></header>
+ <div class="quran-lookup"><form id="ayah-reference" class="search-field" novalidate><input name="reference" aria-label="Surah and ayah" placeholder="Go to ayah, e.g. 2:255" aria-describedby="ayah-error" required/><button class="primary">Go</button></form><p id="ayah-error" class="content-message field-error" role="status" hidden></p></div>
  ${pickTab==='surah'?`<label class="search-field">${icon('magnifying-glass')}<input id="surah-search" placeholder="Search surahs" aria-label="Search surahs"/></label><div class="surah-list">${quran.surahs.map(x=>`<button class="surah-row" data-place="${x.id}:1" data-find="${esc(`${x.id} ${x.englishName} ${x.meaning} ${x.name}`.toLowerCase())}"><span class="surah-number">${x.id}</span><span class="surah-row-title"><strong>${esc(x.englishName)}</strong><small>${esc(x.meaning||'')} · ${x.verses.length} ayahs</small></span><span class="surah-row-arabic" lang="ar" dir="rtl">${esc(x.name)}</span></button>`).join('')}</div>`
  :pickTab==='para'?`<div class="surah-list">${juzStarts.map(j=>`<button class="surah-row" data-place="${j.surah}:${j.ayah}"><span class="surah-number">${j.id}</span><span class="surah-row-title"><strong>Para ${j.id}</strong><small>Begins ${esc(quran.surahs[j.surah-1].englishName)} ${j.surah}:${j.ayah}</small></span></button>`).join('')}</div>`
  :`<label class="setting-row"><span>Surah</span><select id="ayah-surah">${quran.surahs.map(x=>`<option value="${x.id}" ${x.id===pickSurah?'selected':''}>${x.id}. ${esc(x.englishName)}</option>`).join('')}</select></label><div class="ayah-grid">${s.verses.map((_,i)=>`<button data-place="${s.id}:${i+1}" aria-label="Ayah ${i+1}">${i+1}</button>`).join('')}</div>`}
- </div></div></section>`;
+ </div><aside class="quran-shortcuts"><button class="secondary academy-entry" data-view="academy">${icon('book-open')}<span><strong>Colour Tajweed</strong><small>Her Quran Academy · 15-line Indo-Pak</small></span>${icon('arrow-right')}</button></aside></div></section>`;
 }
 const here=()=>session?.detour?{surah:session.detour.at[0],ayah:session.detour.at[1]}:position();
 const pakistaniChapters = new Map();
@@ -579,6 +592,7 @@ function bind(){
  document.querySelectorAll('[data-azkar]').forEach(el=>el.onclick=()=>openAzkar(el.dataset.azkar));
  $('[data-azkar-list]')?.addEventListener('click',()=>openAzkar(null));
  document.querySelectorAll('[data-dhikr]').forEach(li=>li.onclick=e=>{if(!e.target.closest('details,a'))tapDhikr(li);});
+ document.querySelectorAll('[data-library]').forEach(el=>el.onclick=()=>{dhikrGroup=el.dataset.library;collectionQuery='';openAzkar(null);});
  document.querySelectorAll('[data-group]').forEach(el=>el.onclick=()=>{dhikrGroup=el.dataset.group;collectionQuery='';render();$('[data-group].active')?.focus();});
  $('#collection-search')?.addEventListener('input',e=>{
   collectionQuery=e.target.value;
