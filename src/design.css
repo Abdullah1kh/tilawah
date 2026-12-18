@@ -271,3 +271,34 @@ a{text-underline-offset:.2em}
 .dua-audio a{display:flex;align-items:center;gap:8px;min-height:44px}
 .dua-count-row{display:flex;justify-content:flex-end;margin-top:8px}
 .dua-count-row .counter{position:static;min-height:44px}
+
+/* Warm paper and brass connect the dashboard, index and reading surfaces. */
+:root:not([data-theme=dark]){
+ --paper:#faf6ee;--card:#fffdf7;--ink:#302824;--muted:#67594f;
+ --green:#73512e;--green-soft:#f3e7d2;--line:#e8dac7;--gold:#835021;
+ --cover:#4a314a;--cover-ink:#fff6e7;--cover-muted:#f1dfec;--cover-rule:#8b6784;
+}
+.today-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 18px;padding:8px 4px;border-block:1px solid var(--line)}
+.today-dock button{display:grid;justify-items:center;align-content:start;gap:7px;min-height:65px;padding:5px 2px;font-size:.75rem;font-weight:650;text-align:center}
+.today-dock button>span{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:var(--green-soft);color:var(--green);font-size:1.25rem}
+.today-dock button:nth-child(2)>span{background:var(--cover);color:var(--cover-ink)}
+.today-dock button:active>span,.reading-journal:active>.ph{transform:scale(.94)}
+.today-primary{align-items:start}
+.today-actions .prayer{border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.today-actions .prayer summary{min-height:56px}
+.reading-journal{display:grid;isolation:isolate;position:relative;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;overflow:hidden;margin:16px 0 18px;padding:16px 14px 16px 18px;border:1px solid var(--line);border-radius:17px;background:var(--green-soft);color:var(--ink);text-align:start}
+.reading-journal::after{content:'';position:absolute;z-index:-1;inset-block-start:14%;inset-inline-end:6%;width:120px;height:145%;border:1px solid currentColor;border-radius:68px 68px 0 0;opacity:.12;box-shadow:0 0 0 10px var(--green-soft),0 0 0 11px currentColor;pointer-events:none}
+.reading-journal strong,.reading-journal small,.journal-label{display:block}
+.reading-journal strong{font:clamp(1.35rem,5vw,2rem)/1.2 Georgia,serif;margin:4px 0}
+.reading-journal small,.journal-label{font-size:.78rem;color:var(--muted)}
+.journal-arabic{font:clamp(1.2rem,4vw,1.8rem)/1.5 AmiriQuran,serif;color:var(--green)}
+.reading-journal>.ph{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--card);color:var(--green)}
+.quran-library .surah-row{min-height:67px;background:transparent}
+.quran-library .surah-number{background:var(--green-soft);color:var(--green)}
+@media(max-width:760px){
+ .quran-library .quran-shortcuts .quran-entry{display:block;overflow:visible}
+ .quran-library .quran-shortcuts .quran-entry button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .today-dock button:active>span,.reading-journal:active>.ph{transform:none}
+}
