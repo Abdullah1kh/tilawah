@@ -186,6 +186,13 @@ function dhikrSource(item,context,scriptClass,includeFullText){
  ${item.reference?`<p lang="ar" dir="rtl">${esc(item.reference)}</p>`:''}
  ${includeFullText?`<p class="muted">Full Arabic entry</p><p class="arabic ${scriptClass}" lang="ar" dir="rtl">${esc(item.arabic)}</p>`:''}</div></details>`;
 }
+function duaAudio(context, evening){
+ const recordings=evening?context?.eveningAudio:context?.audio;
+ if(!recordings?.length)return '';
+ return `<details class="dua-audio"><summary>${icon('play')} Listen to Muhammad Jumah <small>Online</small></summary>
+ ${recordings.map((url,index)=>`<a href="${esc(url)}" target="_blank" rel="noopener">Open recitation${recordings.length>1?' '+(index+1):''} ${icon('arrow-right')}</a>`).join('')}
+ </details>`;
+}
 function dhikrText(i,full=true){
  const set=settings();
  const indo=set.script==='indopak'&&(i.verses?!!indopakText:document.fonts.check('36px IndoPak','بِسْمِ'));
@@ -199,7 +206,7 @@ function dhikrText(i,full=true){
  const pak=Array.isArray(pakVerses)&&pakVerses.length>0&&pakVerses.every(Boolean);
  const arabic=pak?pakVerses.join(' '):i.verses?(indo?verseText(i,indopakText):i.verses.map(key=>{const [s,a]=key.split(':').map(Number);return quran.surahs[s-1].verses[a-1].arabic;}).join(' ')):i.arabic;
  const scriptClass=pak||(!i.verses&&set.script==='paktype'&&pakFontStatus==='ready')?'paktype':indo?'indopak':'';
- const context=contextFor(i),parts=full&&!i.roman&&(azkarSet==='evening'&&context?.evening||context?.recitations);
+ const context=contextFor(i),evening=azkarSet==='evening'&&!!(context?.evening||azkar.items[i.ref]?.evening?.arabic===i.arabic),parts=full&&!i.roman&&(azkarSet==='evening'&&context?.evening||context?.recitations);
  const kind=context?.type==='instruction'?'Practice':context?.type==='narration'?'Narration':'';
  const latin=i.roman||duaRoman[i.arabic]||'';
  const roman=i.verses?quranRoman(i.verses,set.duaRoman)
@@ -207,7 +214,7 @@ function dhikrText(i,full=true){
   :full&&i.arabic&&!kind&&!parts?`<p class="content-message">${i.custom?'Add Roman spelling in Edit.':'Roman spelling unavailable for this wording.'}</p>`:'';
  const heading=full&&context?.title?`<h2 class="dua-purpose">${kind?`${kind} · `:''}${esc(context.title)}</h2>`:'';
  const recitation=parts?.length?`<div class="dua-recitation"><p class="muted">${azkarSet==='evening'&&context.evening?'Evening wording':'Words to recite'}</p>${parts.map(part=>`${part.label?`<p class="muted">${esc(part.label)}</p>`:''}<p class="arabic ${scriptClass}" lang="ar" dir="rtl">${esc(part.arabic)}</p>${set.duaRoman==='off'?'':`<p class="translit">${esc(set.duaRoman==='words'?part.roman:plainSpelling(part.roman))}</p>`}`).join('')}</div>`:'';
- return `${heading}${i.instruction?`<p class="muted">${esc(i.instruction)}</p>`:''}${loading?'<p class="muted" role="status">Loading selected Quran script…</p>':`${unavailable?'<p class="muted">Showing Uthmani Quran text. Check your offline pack in Settings.</p>':''}${recitation||`<p class="arabic ${scriptClass}" lang="ar" dir="rtl">${esc(arabic)}</p>`}`}${recitation?'':roman}${i.english?`<p class="translation">${esc(i.english)}</p>`:''}${full?dhikrSource(i,context,scriptClass,!!recitation):''}`;
+ return `${heading}${i.instruction?`<p class="muted">${esc(i.instruction)}</p>`:''}${loading?'<p class="muted" role="status">Loading selected Quran script…</p>':`${unavailable?'<p class="muted">Showing Uthmani Quran text. Check your offline pack in Settings.</p>':''}${recitation||`<p class="arabic ${scriptClass}" lang="ar" dir="rtl">${esc(arabic)}</p>`}`}${recitation?'':roman}${i.english?`<p class="translation">${esc(i.english)}</p>`:''}${full?`<div class="dua-tools">${i.roman?"":duaAudio(context,evening)}${dhikrSource(i,context,scriptClass,!!recitation)}</div>`:''}`;
 }
 function loadScripts(targetView){
  if(settings().script==='indopak'&&!indopakText&&indopakStatus!=='loading'){
@@ -265,7 +272,7 @@ function azkarPage(){
  ${s.note?`<p class="muted">${esc(s.note)}</p>`:''}
  ${total?`<ol class="dhikr-list" start="${index+1}">${visible.map((i,offset)=>{
   const n=Math.min(Number(c[i.id])||0,i.repeat);
-  return `<li class="dhikr ${n>=i.repeat?'done':''}" data-dhikr="${esc(i.id)}">${dhikrText(i)}<button class="counter" aria-label="${contextFor(i)?.type?'Mark entry read':'Count recitation'} ${index+offset+1} of ${total}">${icon('check')}<span>${n} / ${i.repeat}</span></button></li>`;
+  return `<li class="dhikr ${n>=i.repeat?'done':''}" data-dhikr="${esc(i.id)}">${dhikrText(i)}<div class="dua-count-row"><button class="counter" aria-label="${contextFor(i)?.type?'Mark entry read':'Count recitation'} ${index+offset+1} of ${total}">${icon('check')}<span>${n} / ${i.repeat}</span></button></div></li>`;
  }).join('')}</ol>
  ${focused?`<nav class="dua-reader-controls" aria-label="Collection navigation"><button class="secondary" data-dua-step="-1" ${index===0?'disabled':''}>${icon('arrow-left')} Previous</button><span>${index+1} / ${total}</span><button class="primary" data-dua-step="1" ${index===total-1?'disabled':''}>Next ${icon('arrow-right')}</button></nav>`:''}
  <button class="secondary" id="azkar-reset">${icon('arrow-counter-clockwise')}Start again</button>`:`<div class="empty-state">${icon(setIcons[s.id]||'list-heart')}<h2>Nothing here yet.</h2><p>Tap Edit to add your own dhikr or dua.</p></div>`}</section>`;

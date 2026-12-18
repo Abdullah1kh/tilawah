@@ -29,3 +29,5 @@ OpenDua v0.0.5 supplies Hisn al-Muslim entry titles, references and Roman text. 
 Catalogue https://opendua.org/v0.0.5/catalogue.json
 Licence https://opendua.org/licence/data
 Attribution is included in public/data/LICENSE.txt.
+
+The reader links Muhammad Jumah recordings when the pinned OpenDua catalogue associates a recording with the displayed wording. Morning and evening variants are matched separately. Links open the publisher's recording online. The Arabic, Roman and source notes are bundled for offline use.

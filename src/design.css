@@ -256,3 +256,18 @@ a{text-underline-offset:.2em}
 .dua-reference summary::after{content:'+';margin-inline-start:auto}
 .dua-reference[open] summary::after{content:'−'}
 .dua-reference-body>p{margin:3px 0 9px}
+
+/* Give the focused reader a clear reading order, with actions after the text. */
+.dua-focus .dua-session{border:0;border-radius:0;border-block:1px solid var(--line);background:none;padding-inline:0}
+.dua-focus .dhikr{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,30px)}
+.dua-focus .dua-purpose{font:1.4rem/1.3 Georgia,serif;margin-bottom:20px}
+.dua-focus .dhikr .arabic{font-size:var(--arabic-size);line-height:2.35}
+.dua-tools{display:grid;grid-template-columns:minmax(0,1fr);margin-top:14px;border-top:1px solid var(--line)}
+.dua-tools .dua-reference{margin:0;border-top:0}
+.dua-audio{font-size:.84rem;color:var(--green)}
+.dua-audio summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.dua-audio summary::-webkit-details-marker{display:none}
+.dua-audio summary small{margin-inline-start:auto;color:var(--muted)}
+.dua-audio a{display:flex;align-items:center;gap:8px;min-height:44px}
+.dua-count-row{display:flex;justify-content:flex-end;margin-top:8px}
+.dua-count-row .counter{position:static;min-height:44px}

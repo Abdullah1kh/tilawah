@@ -2,17 +2,29 @@
   "h75": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "75",
-    "slug": "morning-and-evening-1"
+    "slug": "morning-and-evening-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-075.mp3"
+    ]
   },
   "h76": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "76",
-    "slug": "morning-and-evening-2"
+    "slug": "morning-and-evening-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-076.mp3"
+    ]
   },
   "h77": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "77",
-    "slug": "morning-and-evening-3"
+    "slug": "morning-and-evening-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-077-1.mp3"
+    ],
+    "eveningAudio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-077-2.mp3"
+    ]
   },
   "h78": {
     "title": "Words of remembrance for morning and evening",
@@ -22,7 +34,10 @@
   "h79": {
     "title": "Ask for forgiveness with Sayyid al-Istighfar. Shaddad ibn Aws reported that the Prophet ﷺ taught this dua.",
     "hisn": "79",
-    "slug": "morning-and-evening-5"
+    "slug": "morning-and-evening-5",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-079.mp3"
+    ]
   },
   "h80": {
     "title": "Words of remembrance for morning and evening",
@@ -39,6 +54,12 @@
         "arabic": "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ",
         "roman": "Allāhumma innī amsaytu ushhiduka, wa ushhidu ḥamalata ʿarshika, wa malāʾikatika, wa jamīʿa khalqika, annaka anta llāhu lā ilāha illā anta waḥdaka lā sharīka laka, waʾanna muḥammadan ʿabduka wa rasūluk"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-080-1.mp3"
+    ],
+    "eveningAudio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-080-2.mp3"
     ]
   },
   "h81": {
@@ -56,42 +77,69 @@
         "arabic": "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
         "roman": "Allāhumma mā amsā bī min niʿmatin aw bi-aḥadin min khalqika fa minka waḥdaka lā sharīka laka, falaka l-ḥamdu walaka ash-shukr"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-081-1.mp3"
+    ],
+    "eveningAudio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-081-2.mp3"
     ]
   },
   "h82": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "82",
-    "slug": "morning-and-evening-8"
+    "slug": "morning-and-evening-8",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-082.mp3"
+    ]
   },
   "h83": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "83",
-    "slug": "morning-and-evening-9"
+    "slug": "morning-and-evening-9",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-083.mp3"
+    ]
   },
   "h84": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "84",
-    "slug": "morning-and-evening-10"
+    "slug": "morning-and-evening-10",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-084.mp3"
+    ]
   },
   "h85": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "85",
-    "slug": "morning-and-evening-11"
+    "slug": "morning-and-evening-11",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-085.mp3"
+    ]
   },
   "h86": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "86",
-    "slug": "morning-and-evening-12"
+    "slug": "morning-and-evening-12",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-086.mp3"
+    ]
   },
   "h87": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "87",
-    "slug": "morning-and-evening-13"
+    "slug": "morning-and-evening-13",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-087.mp3"
+    ]
   },
   "h88": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "88",
-    "slug": "morning-and-evening-14"
+    "slug": "morning-and-evening-14",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-088.mp3"
+    ]
   },
   "h89": {
     "title": "Words of remembrance for morning and evening",
@@ -108,6 +156,12 @@
         "arabic": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا",
         "roman": "Amsaynā wa amsā l-mulku li-llāhi rabbi l-ʿālamīna, allāhumma innī asʾaluka khayra hādhihi l-laylati: fatḥahā, wa naṣrahā, wa nūrahā, wa barakatahā, wa hudāhā, wa aʿūdhu bika min sharri mā fīhā washarri mā baʿdahā"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-089-1.mp3"
+    ],
+    "eveningAudio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-089-2.mp3"
     ]
   },
   "h90": {
@@ -125,12 +179,21 @@
         "arabic": "أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صلى الله عليه وسلم، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
         "roman": "Amsaynā ʿalā fiṭrati l-ʾislāmi, wa ʿalā ka-limati l-ʾikhlāṣi, wa ʿalā dīni nabiyyinā muḥammadin ṣallā llāh ʿalayhi wa sallam, wa ʿalā millati abīnā ibrāhīma, ḥanīfan musliman wamā kāna mina l-mushrikīn"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-090-1.mp3"
+    ],
+    "eveningAudio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-090-2.mp3"
     ]
   },
   "h91": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "91",
-    "slug": "morning-and-evening-17"
+    "slug": "morning-and-evening-17",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-091.mp3"
+    ]
   },
   "h92": {
     "title": "Words of remembrance for morning and evening",
@@ -141,42 +204,66 @@
         "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
         "roman": "Lā ilāha illā llāhu waḥdahu lā sharīka lahu, lahu l-mulku walahu l-ḥamdu, wahuwa ʿalā kulli shayʾin qadīr"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-092.mp3"
     ]
   },
   "h93": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "93",
-    "slug": "morning-and-evening-19"
+    "slug": "morning-and-evening-19",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-093.mp3"
+    ]
   },
   "h94": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "94",
-    "slug": "morning-and-evening-20"
+    "slug": "morning-and-evening-20",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-094.mp3"
+    ]
   },
   "h95": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "95",
-    "slug": "morning-and-evening-21"
+    "slug": "morning-and-evening-21",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-095.mp3"
+    ]
   },
   "h96": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "96",
-    "slug": "morning-and-evening-22"
+    "slug": "morning-and-evening-22",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-096.mp3"
+    ]
   },
   "h97": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "97",
-    "slug": "morning-and-evening-23"
+    "slug": "morning-and-evening-23",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-097.mp3"
+    ]
   },
   "h98": {
     "title": "Words of remembrance for morning and evening",
     "hisn": "98",
-    "slug": "morning-and-evening-24"
+    "slug": "morning-and-evening-24",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-098.mp3"
+    ]
   },
   "h66": {
     "title": "What to say after completing the prayer",
     "hisn": "66",
-    "slug": "after-completing-the-prayer-1"
+    "slug": "after-completing-the-prayer-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-066.mp3"
+    ]
   },
   "h67": {
     "title": "What to say after completing the prayer",
@@ -192,17 +279,26 @@
         "arabic": "اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الْجَدِّ مِنْكَ الجَدُّ",
         "roman": "Allāhumma lā māniʿa limā aʿṭayta, walā muʿṭiya limā manaʿta, walā yanfaʿu dhā l-jaddi minka l-jaddu"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-067.mp3"
     ]
   },
   "h68": {
     "title": "What to say after completing the prayer",
     "hisn": "68",
-    "slug": "after-completing-the-prayer-3"
+    "slug": "after-completing-the-prayer-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-068.mp3"
+    ]
   },
   "h69": {
     "title": "What to say after completing the prayer",
     "hisn": "69",
-    "slug": "after-completing-the-prayer-4"
+    "slug": "after-completing-the-prayer-4",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-069.mp3"
+    ]
   },
   "h70": {
     "title": "What to say after completing the prayer",
@@ -213,6 +309,9 @@
         "arabic": "بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ* اللَّهُ الصَّمَدُ* لَمْ يَلِدْ وَلَمْ يُولَدْ* وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾، بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ* مِن شَرِّ مَا خَلَقَ* وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ* وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ* وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾،بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ* مَلِكِ النَّاسِ* إِلَهِ النَّاسِ* مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ* الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ* مِنَ الْجِنَّةِ وَ النَّاسِ",
         "roman": "Bismi llāh ar-raḥmān ar-raḥīm qul huwa llāhu aḥadun allāhu aṣ-ṣamadu lam yalid walam yūlad walam yakun llahu kufūan aḥadun bismi llāh ar-raḥmān ar-raḥīm qul aʿūdhu birabbi l-falaqi min sharri mā khalaqa wamin sharri ghāsiqin idhā waqaba wamin sharri an-naffāthāti fī l-ʿuqadi wamin sharri ḥāsidin idhā ḥasada bismi llāh ar-raḥmān ar-raḥīm qul aʿūdhu birabbi an-nāsi maliki an-nāsi ilāhi an-nāsi min sharri l-waswāsi l-khannāsi alladhī yuwaswisu fī ṣudūri an-nāsi mina l-jinnati wa an-nās"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-070.mp3"
     ]
   },
   "h71": {
@@ -224,6 +323,9 @@
         "arabic": "اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ",
         "roman": "Allāhu lā ilāha illā huwa l-ḥayyu l-qayyūmu lā taʾkhudhuhu sinatun walā nawmun llahu mā fī as-samawāti wamā fī l-ʾarḍi man dhā alladhī yashfaʿu ʿindahu illā bi-idhnihi yaʿlamu mā bayna aydīhim wamā khalfahum walā yuḥīṭūna bi-shayʾin mmin ʿilmihi illā bimā shāʾa wasiʿa kursiyyuhu as-samawāti wa-l-ʾarḍa walā yaʾūduhu ḥifẓuhumā wahuwa l-ʿaliyyu l-ʿaẓīm"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-071.mp3"
     ]
   },
   "h72": {
@@ -236,6 +338,9 @@
         "roman": "Lā ilāha illā llāhu waḥdahu lā sharīka lahu, lahu l-mulku walahu l-ḥamdu yuḥyī wa yumītu wahuwa ʿalā kulli shayʾin qadīr",
         "label": "Ten times after Fajr and Maghrib"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-072.mp3"
     ]
   },
   "h73": {
@@ -248,6 +353,9 @@
         "roman": "Allāhumma innī asʾaluka ʿilman nāfiʿan, wa rizqan ṭayyiban, wa ʿamalan mutaqabbalā",
         "label": "After the Fajr prayer"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-073.mp3"
     ]
   },
   "h99": {
@@ -268,22 +376,34 @@
   "h102": {
     "title": "What to say before sleeping",
     "hisn": "102",
-    "slug": "before-sleeping-4"
+    "slug": "before-sleeping-4",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-102.mp3"
+    ]
   },
   "h103": {
     "title": "What to say before sleeping",
     "hisn": "103",
-    "slug": "before-sleeping-5"
+    "slug": "before-sleeping-5",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-103.mp3"
+    ]
   },
   "h104": {
     "title": "What to say before sleeping",
     "hisn": "104",
-    "slug": "before-sleeping-6"
+    "slug": "before-sleeping-6",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-104.mp3"
+    ]
   },
   "h105": {
     "title": "Before sleeping. Hudhayfah reported that the Prophet ﷺ said this when going to bed.",
     "hisn": "105",
-    "slug": "before-sleeping-7"
+    "slug": "before-sleeping-7",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-105.mp3"
+    ]
   },
   "h106": {
     "title": "What to say before sleeping",
@@ -293,17 +413,26 @@
   "h107": {
     "title": "What to say before sleeping",
     "hisn": "107",
-    "slug": "before-sleeping-9"
+    "slug": "before-sleeping-9",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-107.mp3"
+    ]
   },
   "h108": {
     "title": "What to say before sleeping",
     "hisn": "108",
-    "slug": "before-sleeping-10"
+    "slug": "before-sleeping-10",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-108.mp3"
+    ]
   },
   "h109": {
     "title": "What to say before sleeping",
     "hisn": "109",
-    "slug": "before-sleeping-11"
+    "slug": "before-sleeping-11",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-109.mp3"
+    ]
   },
   "h110": {
     "title": "What to say before sleeping",
@@ -314,27 +443,42 @@
   "h111": {
     "title": "What to say before sleeping",
     "hisn": "111",
-    "slug": "before-sleeping-13"
+    "slug": "before-sleeping-13",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-111.mp3"
+    ]
   },
   "h112": {
     "title": "Invocation to say if you stir in the night",
     "hisn": "112",
-    "slug": "if-you-stir-in-the-night"
+    "slug": "if-you-stir-in-the-night",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-112.mp3"
+    ]
   },
   "h116": {
     "title": "Invocations for Qunut in the Witr prayer",
     "hisn": "116",
-    "slug": "qunut-in-the-witr-prayer-1"
+    "slug": "qunut-in-the-witr-prayer-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-116.mp3"
+    ]
   },
   "h117": {
     "title": "Invocations for Qunut in the Witr prayer",
     "hisn": "117",
-    "slug": "qunut-in-the-witr-prayer-2"
+    "slug": "qunut-in-the-witr-prayer-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-117.mp3"
+    ]
   },
   "h118": {
     "title": "Invocations for Qunut in the Witr prayer",
     "hisn": "118",
-    "slug": "qunut-in-the-witr-prayer-3"
+    "slug": "qunut-in-the-witr-prayer-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-118.mp3"
+    ]
   },
   "h119": {
     "title": "What to say immediately following the Witr prayer",
@@ -351,42 +495,66 @@
         "roman": "Rabbi l-malāʾikati wa ar-rūḥ",
         "label": "Reported wording for the third repetition"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-119.mp3"
     ]
   },
   "h1": {
     "title": "Supplications for when you wake up",
     "hisn": "1",
-    "slug": "when-you-wake-up-1"
+    "slug": "when-you-wake-up-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-001.mp3"
+    ]
   },
   "h2": {
     "title": "Supplications for when you wake up",
     "hisn": "2",
-    "slug": "when-you-wake-up-2"
+    "slug": "when-you-wake-up-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-002.mp3"
+    ]
   },
   "h3": {
     "title": "Supplications for when you wake up",
     "hisn": "3",
-    "slug": "when-you-wake-up-3"
+    "slug": "when-you-wake-up-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-003.mp3"
+    ]
   },
   "h4": {
     "title": "Supplications for when you wake up",
     "hisn": "4",
-    "slug": "when-you-wake-up-4"
+    "slug": "when-you-wake-up-4",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-004.mp3"
+    ]
   },
   "h16": {
     "title": "What to say when leaving the home",
     "hisn": "16",
-    "slug": "when-leaving-the-home-1"
+    "slug": "when-leaving-the-home-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-016.mp3"
+    ]
   },
   "h17": {
     "title": "What to say when leaving the home",
     "hisn": "17",
-    "slug": "when-leaving-the-home-2"
+    "slug": "when-leaving-the-home-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-017.mp3"
+    ]
   },
   "h18": {
     "title": "What to say when entering the home",
     "hisn": "18",
-    "slug": "when-entering-the-home"
+    "slug": "when-entering-the-home",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-018.mp3"
+    ]
   },
   "h19": {
     "title": "Invocation for going to the mosque",
@@ -402,6 +570,9 @@
         "arabic": "أَعُوذُ بِاللَّهِ العَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ [بِسْمِ اللَّهِ، وَالصَّلَاةُ] [وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ] اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
         "roman": "Aʿūdhu bi-llāhi l-ʿaẓīmi, wa bi-wajhihi l-karīmi, wa sulṭānihi l-qadīmi, mina ash-shayṭāni ar-rajīmi bismi llāhi, wa aṣ-ṣalātu wa as-salāmu ʿalā rasūli llāhi llāhumma iftaḥ lī abwāba raḥmatik"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-020.mp3"
     ]
   },
   "h21": {
@@ -413,42 +584,66 @@
         "arabic": "بِسْمِ اللَّهِ وَالصّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِك، اللَّهُمَّ اعْصِمْنِي مِنَ الشَّيْطَانِ الرَّجِيمِ",
         "roman": "Bismi llāhi wa aṣ-ṣalātu wa as-salāmu ʿalā rasūli llāhi, allāhumma innī asʾaluka min faḍlik, allāhumma iʿṣimnī mina ash-shayṭāni ar-rajīm"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-021.mp3"
     ]
   },
   "h12": {
     "title": "What to say before performing ablution",
     "hisn": "12",
-    "slug": "before-performing-ablution"
+    "slug": "before-performing-ablution",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-012.mp3"
+    ]
   },
   "h13": {
     "title": "What to say upon completing ablution",
     "hisn": "13",
-    "slug": "completing-ablution-1"
+    "slug": "completing-ablution-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-013.mp3"
+    ]
   },
   "h14": {
     "title": "What to say upon completing ablution",
     "hisn": "14",
-    "slug": "completing-ablution-2"
+    "slug": "completing-ablution-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-014.mp3"
+    ]
   },
   "h15": {
     "title": "What to say upon completing ablution",
     "hisn": "15",
-    "slug": "completing-ablution-3"
+    "slug": "completing-ablution-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-015.mp3"
+    ]
   },
   "h10": {
     "title": "Invocation for entering the restroom",
     "hisn": "10",
-    "slug": "entering-the-restroom"
+    "slug": "entering-the-restroom",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-010.mp3"
+    ]
   },
   "h11": {
     "title": "Invocation for leaving the restroom",
     "hisn": "11",
-    "slug": "leaving-the-restroom"
+    "slug": "leaving-the-restroom",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-011.mp3"
+    ]
   },
   "h5": {
     "title": "Invocation when getting dressed",
     "hisn": "5",
-    "slug": "when-getting-dressed"
+    "slug": "when-getting-dressed",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-005.mp3"
+    ]
   },
   "h178": {
     "title": "Invocations before eating",
@@ -487,17 +682,26 @@
   "h180": {
     "title": "Invocations after eating",
     "hisn": "180",
-    "slug": "after-eating-1"
+    "slug": "after-eating-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-180.mp3"
+    ]
   },
   "h181": {
     "title": "Invocations after eating",
     "hisn": "181",
-    "slug": "after-eating-2"
+    "slug": "after-eating-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-181.mp3"
+    ]
   },
   "h206": {
     "title": "Invocation for riding in a vehicle or on an animal",
     "hisn": "206",
-    "slug": "riding-in-a-vehicle-or-on-an-animal"
+    "slug": "riding-in-a-vehicle-or-on-an-animal",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-206.mp3"
+    ]
   },
   "h207": {
     "title": "Invocation for traveling",
@@ -513,6 +717,10 @@
         "roman": "Āyibūna, tāʾibūna, ʿābidūna, li-rabbinā ḥāmidūn",
         "label": "Add on returning from the journey"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-207-1.mp3",
+      "https://audio.opendua.org/hisn/v0.0.3/OD-207-2.mp3"
     ]
   },
   "h188": {
@@ -535,47 +743,76 @@
         "roman": "Yahdīkumu llāhu wa yuṣliḥu bālakum",
         "label": "The person who sneezed replies"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-188-1.mp3",
+      "https://audio.opendua.org/hisn/v0.0.3/OD-188-2.mp3",
+      "https://audio.opendua.org/hisn/v0.0.3/OD-188-3.mp3"
     ]
   },
   "h196": {
     "title": "The Expiation of Assembly - Kaffaratul-Majlis",
     "hisn": "196",
-    "slug": "expiation-of-assembly-kaffaratul-majlis"
+    "slug": "expiation-of-assembly-kaffaratul-majlis",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-196.mp3"
+    ]
   },
   "h120": {
     "title": "Invocations in times of worry and grief",
     "hisn": "120",
-    "slug": "times-of-worry-and-grief-1"
+    "slug": "times-of-worry-and-grief-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-120.mp3"
+    ]
   },
   "h121": {
     "title": "Invocations in times of worry and grief",
     "hisn": "121",
-    "slug": "times-of-worry-and-grief-2"
+    "slug": "times-of-worry-and-grief-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-121.mp3"
+    ]
   },
   "h122": {
     "title": "Invocations for anguish",
     "hisn": "122",
-    "slug": "anguish-1"
+    "slug": "anguish-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-122.mp3"
+    ]
   },
   "h123": {
     "title": "Invocations for anguish",
     "hisn": "123",
-    "slug": "anguish-2"
+    "slug": "anguish-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-123.mp3"
+    ]
   },
   "h124": {
     "title": "Invocations for anguish",
     "hisn": "124",
-    "slug": "anguish-3"
+    "slug": "anguish-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-124.mp3"
+    ]
   },
   "h125": {
     "title": "Invocations for anguish",
     "hisn": "125",
-    "slug": "anguish-4"
+    "slug": "anguish-4",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-125.mp3"
+    ]
   },
   "h139": {
     "title": "Invocation for when you find something becoming difficult for you",
     "hisn": "139",
-    "slug": "when-you-find-something-becoming-difficult-for-you"
+    "slug": "when-you-find-something-becoming-difficult-for-you",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-139.mp3"
+    ]
   },
   "h140": {
     "title": "What to say and do if you commit a sin",
@@ -586,12 +823,18 @@
   "h144": {
     "title": "Invocation for when something you dislike happens, or for when you fail to achieve what you attempt to do",
     "hisn": "144",
-    "slug": "when-something-you-dislike-happens-or-for-when-you-fail-to-achieve"
+    "slug": "when-something-you-dislike-happens-or-for-when-you-fail-to-achieve",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-144.mp3"
+    ]
   },
   "h154": {
     "title": "Invocation for when tragedy strikes",
     "hisn": "154",
-    "slug": "when-tragedy-strikes"
+    "slug": "when-tragedy-strikes",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-154.mp3"
+    ]
   },
   "h248": {
     "title": "Repentance and seeking forgiveness",
@@ -614,6 +857,9 @@
         "arabic": "أَسْتَغْفِرُ اللَّهَ الْعَظيمَ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ القَيّوُمُ وَأَتُوبُ إِلَيهِ",
         "roman": "Astaghfiru llāha l-ʿaẓīma alladhī lā ilāha illā huwa l-ḥayyu l-qayywumu wa atūbu ilayh"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-250.mp3"
     ]
   },
   "h251": {
@@ -649,6 +895,9 @@
         "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
         "roman": "Subḥāna llāhi wa bi-ḥamdih"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-254.mp3"
     ]
   },
   "h255": {
@@ -660,6 +909,9 @@
         "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
         "roman": "Lā ilāha illā llāhu waḥdahu lā sharīka lahu, lahu l-mulku, walahu l-ḥamdu, wahuwa ʿalā kulli shayʾin qadīr"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-255.mp3"
     ]
   },
   "h256": {
@@ -671,6 +923,9 @@
         "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحانَ اللَّهِ الْعَظِيمِ",
         "roman": "Subḥāna llāhi wa bi-ḥamdihi, subḥāna llāhi l-ʿaẓīm"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-256.mp3"
     ]
   },
   "h257": {
@@ -682,6 +937,9 @@
         "arabic": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ",
         "roman": "Subḥāna llāhi, wa-l-ḥamdu li-llāhi, walā ilāha illā llāhu, wa-llāhu akbar"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-257.mp3"
     ]
   },
   "h258": {
@@ -699,6 +957,9 @@
         "arabic": "سُبْحَانَ اللَّهِ الْعَظِيمِ وَبِحَمْدِهِ",
         "roman": "Subḥāna llāhi l-ʿaẓīmi wa bi-ḥamdih"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-259.mp3"
     ]
   },
   "h260": {
@@ -710,6 +971,9 @@
         "arabic": "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ",
         "roman": "Lā ḥawla walā quwwata illā bi-llāh"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-260.mp3"
     ]
   },
   "h261": {
@@ -721,6 +985,9 @@
         "arabic": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ",
         "roman": "Subḥāna llāhi, wa-l-ḥamdu li-llāhi, walā ilāha illā llāhu, wa-llāhu akbar"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-261.mp3"
     ]
   },
   "h262": {
@@ -736,6 +1003,10 @@
         "arabic": "اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَارْزُقْنِي",
         "roman": "Allāhumma ighfir lī, wa irḥamnī, wa ihdinī, wa irzuqnī"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-262-1.mp3",
+      "https://audio.opendua.org/hisn/v0.0.3/OD-262-2.mp3"
     ]
   },
   "h263": {
@@ -747,6 +1018,9 @@
         "arabic": "اللَّهُمَّ اغْفِرِ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَعَافِنِي وَارْزُقْنِي",
         "roman": "Allāhumma ighfiri lī, wa irḥamnī, wa ihdinī, wa ʿāfinī wa irzuqnī"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-263.mp3"
     ]
   },
   "h264": {
@@ -762,6 +1036,10 @@
         "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ",
         "roman": "Lā ilāha illā llāh"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-264-1.mp3",
+      "https://audio.opendua.org/hisn/v0.0.3/OD-264-2.mp3"
     ]
   },
   "h265": {
@@ -773,6 +1051,9 @@
         "arabic": "سبحان الله والحمد لله ، ولا إله إلا الله ،والله أكبر ،و لا حول ولا قوة إلا بالله",
         "roman": "Subhaanallaah, wal-hamdu lillaah, wa laa ilaaha illallaah, wallaahu akbar, wa laa hawla wa laa quwwata illaa billaah."
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-265.mp3"
     ]
   },
   "h219": {
@@ -922,6 +1203,9 @@
         "arabic": "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ",
         "roman": "Lā ḥawla walā quwwata illā bi-llāh"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-022.mp3"
     ]
   },
   "h23": {
@@ -933,6 +1217,9 @@
         "arabic": "وَأَنَا أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَنَّ مُحَمَّداً عَبْدُهُ وَرَسُولُهُ، رَضِيتُ بِاللَّهِ رَبَّاً، وَبِمُحَمَّدٍ رَسُولاً، وَبِالْإِسْلاَمِ دِينَاً",
         "roman": "Wa anā ashhadu an lā ilāha illā llāhu waḥdahu lā sharīka lahu waʾanna muḥammadan ʿabduhu wa rasūluhu, raḍītu bi-llāhi rabbā, wa bi-muḥammadin rasūlan, wa bi-l-ʾislāmi dīnā"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-023.mp3"
     ]
   },
   "h24": {
@@ -950,27 +1237,42 @@
         "arabic": "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامَاً مَحمُوداً الَّذِي وَعَدْتَهُ، [إِنَّكَ لَا تُخْلِفُ الْمِيعَادَ",
         "roman": "Allāhumma rabba hādhihi ad-daʿwati at-tāmmati, wa aṣ-ṣalāti l-qāʾimati, āti muḥammadan al-wasīlata wa-l-faḍīlata, wa ibʿathhu maqāmā maḥmūdan alladhī wa ʿadtahu, innaka lā tukhlifu l-mīʿād"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-025.mp3"
     ]
   },
   "h27": {
     "title": "Invocations for the beginning of the prayer",
     "hisn": "27",
-    "slug": "beginning-of-the-prayer-1"
+    "slug": "beginning-of-the-prayer-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-027.mp3"
+    ]
   },
   "h28": {
     "title": "Invocations for the beginning of the prayer",
     "hisn": "28",
-    "slug": "beginning-of-the-prayer-2"
+    "slug": "beginning-of-the-prayer-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-028.mp3"
+    ]
   },
   "h29": {
     "title": "Invocations for the beginning of the prayer",
     "hisn": "29",
-    "slug": "beginning-of-the-prayer-3"
+    "slug": "beginning-of-the-prayer-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-029.mp3"
+    ]
   },
   "h30": {
     "title": "Invocations for the beginning of the prayer",
     "hisn": "30",
-    "slug": "beginning-of-the-prayer-4"
+    "slug": "beginning-of-the-prayer-4",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-030.mp3"
+    ]
   },
   "h31": {
     "title": "Invocations for the beginning of the prayer",
@@ -996,6 +1298,9 @@
         "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ: مِنْ نَفْخِهِ، وَنَفْثِهِ، وَهَمْزِهِ",
         "roman": "Aʿūdhu bi-llāhi mina ash-shayṭāni: min nafkhihi, wa nafthihi, wa hamzih"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-031.mp3"
     ]
   },
   "h32": {
@@ -1013,42 +1318,66 @@
         "roman": "Subḥāna rabbiya l-ʿaẓīm",
         "label": "Three times"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-033.mp3"
     ]
   },
   "h34": {
     "title": "Invocations during Ruki' (bowing in prayer)",
     "hisn": "34",
-    "slug": "during-ruki-bowing-in-prayer-2"
+    "slug": "during-ruki-bowing-in-prayer-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-034.mp3"
+    ]
   },
   "h35": {
     "title": "Invocations during Ruki' (bowing in prayer)",
     "hisn": "35",
-    "slug": "during-ruki-bowing-in-prayer-3"
+    "slug": "during-ruki-bowing-in-prayer-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-035.mp3"
+    ]
   },
   "h36": {
     "title": "Invocations during Ruki' (bowing in prayer)",
     "hisn": "36",
-    "slug": "during-ruki-bowing-in-prayer-4"
+    "slug": "during-ruki-bowing-in-prayer-4",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-036.mp3"
+    ]
   },
   "h37": {
     "title": "Invocations during Ruki' (bowing in prayer)",
     "hisn": "37",
-    "slug": "during-ruki-bowing-in-prayer-5"
+    "slug": "during-ruki-bowing-in-prayer-5",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-037.mp3"
+    ]
   },
   "h38": {
     "title": "Invocations for rising from the Ruki'",
     "hisn": "38",
-    "slug": "rising-from-the-ruki-1"
+    "slug": "rising-from-the-ruki-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-038.mp3"
+    ]
   },
   "h39": {
     "title": "Invocations for rising from the Ruki'",
     "hisn": "39",
-    "slug": "rising-from-the-ruki-2"
+    "slug": "rising-from-the-ruki-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-039.mp3"
+    ]
   },
   "h40": {
     "title": "Invocations for rising from the Ruki'",
     "hisn": "40",
-    "slug": "rising-from-the-ruki-3"
+    "slug": "rising-from-the-ruki-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-040.mp3"
+    ]
   },
   "h41": {
     "title": "Invocations during Sujood",
@@ -1060,127 +1389,202 @@
         "roman": "Subḥāna rabbiya l-ʾaʿlā",
         "label": "Three times"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-041.mp3"
     ]
   },
   "h42": {
     "title": "Invocations during Sujood",
     "hisn": "42",
-    "slug": "during-sujood-2"
+    "slug": "during-sujood-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-042.mp3"
+    ]
   },
   "h43": {
     "title": "Invocations during Sujood",
     "hisn": "43",
-    "slug": "during-sujood-3"
+    "slug": "during-sujood-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-043.mp3"
+    ]
   },
   "h44": {
     "title": "Invocations during Sujood",
     "hisn": "44",
-    "slug": "during-sujood-4"
+    "slug": "during-sujood-4",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-044.mp3"
+    ]
   },
   "h45": {
     "title": "Invocations during Sujood",
     "hisn": "45",
-    "slug": "during-sujood-5"
+    "slug": "during-sujood-5",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-045.mp3"
+    ]
   },
   "h46": {
     "title": "Invocations during Sujood",
     "hisn": "46",
-    "slug": "during-sujood-6"
+    "slug": "during-sujood-6",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-046.mp3"
+    ]
   },
   "h47": {
     "title": "Invocations during Sujood",
     "hisn": "47",
-    "slug": "during-sujood-7"
+    "slug": "during-sujood-7",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-047.mp3"
+    ]
   },
   "h48": {
     "title": "Invocations for sitting between two prostrations",
     "hisn": "48",
-    "slug": "sitting-between-two-prostrations-1"
+    "slug": "sitting-between-two-prostrations-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-048.mp3"
+    ]
   },
   "h49": {
     "title": "Invocations for sitting between two prostrations",
     "hisn": "49",
-    "slug": "sitting-between-two-prostrations-2"
+    "slug": "sitting-between-two-prostrations-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-049.mp3"
+    ]
   },
   "h50": {
     "title": "Supplications for prostrating due to recitation of the Qur'an",
     "hisn": "50",
-    "slug": "prostrating-due-to-recitation-of-the-quran-1"
+    "slug": "prostrating-due-to-recitation-of-the-quran-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-050.mp3"
+    ]
   },
   "h51": {
     "title": "Supplications for prostrating due to recitation of the Qur'an",
     "hisn": "51",
-    "slug": "prostrating-due-to-recitation-of-the-quran-2"
+    "slug": "prostrating-due-to-recitation-of-the-quran-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-051.mp3"
+    ]
   },
   "h52": {
     "title": "Invocation for At-Tashahhud (sitting in prayer)",
     "hisn": "52",
-    "slug": "at-tashahhud-sitting-in-prayer"
+    "slug": "at-tashahhud-sitting-in-prayer",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-052.mp3"
+    ]
   },
   "h53": {
     "title": "How to recite blessings on the Prophet after the Tashahhud",
     "hisn": "53",
-    "slug": "recite-blessings-on-the-prophet-after-the-tashahhud-1"
+    "slug": "recite-blessings-on-the-prophet-after-the-tashahhud-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-053.mp3"
+    ]
   },
   "h54": {
     "title": "How to recite blessings on the Prophet after the Tashahhud",
     "hisn": "54",
-    "slug": "recite-blessings-on-the-prophet-after-the-tashahhud-2"
+    "slug": "recite-blessings-on-the-prophet-after-the-tashahhud-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-054.mp3"
+    ]
   },
   "h55": {
     "title": "Invocations after the final Tash-ahhud and before ending the prayer",
     "hisn": "55",
-    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-1"
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-055.mp3"
+    ]
   },
   "h56": {
     "title": "Invocations after the final Tash-ahhud and before ending the prayer",
     "hisn": "56",
-    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-2"
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-056.mp3"
+    ]
   },
   "h57": {
     "title": "Invocations after the final Tash-ahhud and before ending the prayer",
     "hisn": "57",
-    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-3"
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-057.mp3"
+    ]
   },
   "h58": {
     "title": "Invocations after the final Tash-ahhud and before ending the prayer",
     "hisn": "58",
-    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-4"
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-4",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-058.mp3"
+    ]
   },
   "h59": {
     "title": "Invocations after the final Tash-ahhud and before ending the prayer",
     "hisn": "59",
-    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-5"
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-5",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-059.mp3"
+    ]
   },
   "h60": {
     "title": "Invocations after the final Tash-ahhud and before ending the prayer",
     "hisn": "60",
-    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-6"
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-6",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-060.mp3"
+    ]
   },
   "h61": {
     "title": "Invocations after the final Tash-ahhud and before ending the prayer",
     "hisn": "61",
-    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-7"
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-7",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-061.mp3"
+    ]
   },
   "h62": {
     "title": "Invocations after the final Tash-ahhud and before ending the prayer",
     "hisn": "62",
-    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-8"
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-8",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-062.mp3"
+    ]
   },
   "h63": {
     "title": "Invocations after the final Tash-ahhud and before ending the prayer",
     "hisn": "63",
-    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-9"
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-9",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-063.mp3"
+    ]
   },
   "h64": {
     "title": "Invocations after the final Tash-ahhud and before ending the prayer",
     "hisn": "64",
-    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-10"
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-10",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-064.mp3"
+    ]
   },
   "h65": {
     "title": "Invocations after the final Tash-ahhud and before ending the prayer",
     "hisn": "65",
-    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-11"
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-11",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-065.mp3"
+    ]
   },
   "h74": {
     "title": "Ask Allah for guidance about a decision after two voluntary rak‘ahs. Jabir reported that the Prophet ﷺ taught this dua.",
@@ -1196,7 +1600,10 @@
   "h113": {
     "title": "What to say if you are afraid to go to sleep or feel lonely and depressed",
     "hisn": "113",
-    "slug": "if-you-are-afraid-to-go-to-sleep-or-feel-lonely-and-depressed"
+    "slug": "if-you-are-afraid-to-go-to-sleep-or-feel-lonely-and-depressed",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-113.mp3"
+    ]
   },
   "h114": {
     "title": "What to do if you have a bad dream or nightmare",
@@ -1213,27 +1620,42 @@
   "h128": {
     "title": "Invocations for when you meet an adversary or a powerful ruler",
     "hisn": "128",
-    "slug": "when-you-meet-an-adversary-or-a-powerful-ruler-3"
+    "slug": "when-you-meet-an-adversary-or-a-powerful-ruler-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-128.mp3"
+    ]
   },
   "h129": {
     "title": "Invocations against the oppression of rulers",
     "hisn": "129",
-    "slug": "oppression-of-rulers-1"
+    "slug": "oppression-of-rulers-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-129.mp3"
+    ]
   },
   "h130": {
     "title": "Invocations against the oppression of rulers",
     "hisn": "130",
-    "slug": "oppression-of-rulers-2"
+    "slug": "oppression-of-rulers-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-130.mp3"
+    ]
   },
   "h131": {
     "title": "Invocation against an enemy",
     "hisn": "131",
-    "slug": "an-enemy"
+    "slug": "an-enemy",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-131.mp3"
+    ]
   },
   "h132": {
     "title": "What to say if you fear people may harm you",
     "hisn": "132",
-    "slug": "if-you-fear-people-may-harm-you"
+    "slug": "if-you-fear-people-may-harm-you",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-132.mp3"
+    ]
   },
   "h133": {
     "title": "Invocations for if you are stricken by doubt in your faith",
@@ -1250,12 +1672,18 @@
         "arabic": "آمَنْتُ بِاللَّهِ وَرُسُلِهِ",
         "roman": "Āmantu bi-llāhi wa rusulih"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-134.mp3"
     ]
   },
   "h137": {
     "title": "Invocations for the settling of a debt",
     "hisn": "137",
-    "slug": "settling-of-a-debt-2"
+    "slug": "settling-of-a-debt-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-137.mp3"
+    ]
   },
   "h138": {
     "title": "Invocation against the distractions of Satan during the prayer and recitation of the Quran",
@@ -1266,6 +1694,9 @@
         "arabic": "أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ",
         "roman": "Aʿūdhu bi-llāhi mina ash-shayṭāni ar-rajīm"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-138.mp3"
     ]
   },
   "h141": {
@@ -1299,6 +1730,10 @@
         "arabic": "بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ، وَجَزَاكَ اللَّهُ خَيْراً، وَرَزَقَكَ اللَّهُ مِثْلَهُ، وَأَجْزَلَ ثَوَابَكَ",
         "roman": "Bāraka llāhu laka wa bāraka ʿalayka, wa jazāka llāhu khayran, wa razaqaka llāhu mithlahu, wa ajzala thawābak"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-145-1.mp3",
+      "https://audio.opendua.org/hisn/v0.0.3/OD-145-2.mp3"
     ]
   },
   "h146": {
@@ -1310,22 +1745,34 @@
         "arabic": "أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لاَمَّةٍ",
         "roman": "Uʿīdhukumā bi-ka-li-māti llāhi at-tāmmati min kulli shayṭānin wa hāmmatin, wamin kulli ʿaynin lāmmah"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-146.mp3"
     ]
   },
   "h147": {
     "title": "Invocations for visiting the sick",
     "hisn": "147",
-    "slug": "visiting-the-sick-1"
+    "slug": "visiting-the-sick-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-147.mp3"
+    ]
   },
   "h148": {
     "title": "Invocations for visiting the sick",
     "hisn": "148",
-    "slug": "visiting-the-sick-2"
+    "slug": "visiting-the-sick-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-148.mp3"
+    ]
   },
   "h150": {
     "title": "Invocations of the terminally ill",
     "hisn": "150",
-    "slug": "terminally-ill-1"
+    "slug": "terminally-ill-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-150.mp3"
+    ]
   },
   "h151": {
     "title": "Invocations of the terminally ill",
@@ -1336,12 +1783,18 @@
         "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ إِنَّ لِلْمَوْتِ سَكَرَاتٍ",
         "roman": "Lā ilāha illā llāhu inna lilmawti sakarāt"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-151.mp3"
     ]
   },
   "h152": {
     "title": "Invocations of the terminally ill",
     "hisn": "152",
-    "slug": "terminally-ill-3"
+    "slug": "terminally-ill-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-152.mp3"
+    ]
   },
   "h155": {
     "title": "Invocation for closing the eyes of the dead",
@@ -1357,7 +1810,10 @@
   "h156": {
     "title": "Invocations for the dead in the Funeral prayer",
     "hisn": "156",
-    "slug": "dead-in-the-funeral-prayer-1"
+    "slug": "dead-in-the-funeral-prayer-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-156.mp3"
+    ]
   },
   "h160": {
     "title": "Invocations for a child in the Funeral prayer",
@@ -1379,7 +1835,10 @@
   "h161": {
     "title": "Invocations for a child in the Funeral prayer",
     "hisn": "161",
-    "slug": "a-child-in-the-funeral-prayer-2"
+    "slug": "a-child-in-the-funeral-prayer-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-161.mp3"
+    ]
   },
   "h162": {
     "title": "Invocation for the bereaved",
@@ -1404,77 +1863,122 @@
   "h166": {
     "title": "Invocations for when the wind blows",
     "hisn": "166",
-    "slug": "when-the-wind-blows-1"
+    "slug": "when-the-wind-blows-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-166.mp3"
+    ]
   },
   "h167": {
     "title": "Invocations for when the wind blows",
     "hisn": "167",
-    "slug": "when-the-wind-blows-2"
+    "slug": "when-the-wind-blows-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-167.mp3"
+    ]
   },
   "h168": {
     "title": "Invocation for when it thunders",
     "hisn": "168",
-    "slug": "when-it-thunders"
+    "slug": "when-it-thunders",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-168.mp3"
+    ]
   },
   "h169": {
     "title": "Some invocations for rain",
     "hisn": "169",
-    "slug": "rain-1"
+    "slug": "rain-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-169.mp3"
+    ]
   },
   "h170": {
     "title": "Some invocations for rain",
     "hisn": "170",
-    "slug": "rain-2"
+    "slug": "rain-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-170.mp3"
+    ]
   },
   "h171": {
     "title": "Some invocations for rain",
     "hisn": "171",
-    "slug": "rain-3"
+    "slug": "rain-3",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-171.mp3"
+    ]
   },
   "h172": {
     "title": "Invocation for when it rains",
     "hisn": "172",
-    "slug": "when-it-rains"
+    "slug": "when-it-rains",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-172.mp3"
+    ]
   },
   "h173": {
     "title": "Supplication after it rains",
     "hisn": "173",
-    "slug": "after-it-rains"
+    "slug": "after-it-rains",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-173.mp3"
+    ]
   },
   "h174": {
     "title": "Invocation for the withholding of the rain",
     "hisn": "174",
-    "slug": "withholding-of-the-rain"
+    "slug": "withholding-of-the-rain",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-174.mp3"
+    ]
   },
   "h175": {
     "title": "Invocation for sighting the new moon",
     "hisn": "175",
-    "slug": "sighting-the-new-moon"
+    "slug": "sighting-the-new-moon",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-175.mp3"
+    ]
   },
   "h176": {
     "title": "Invocations for breaking the fast",
     "hisn": "176",
-    "slug": "breaking-the-fast-1"
+    "slug": "breaking-the-fast-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-176.mp3"
+    ]
   },
   "h177": {
     "title": "Invocations for breaking the fast",
     "hisn": "177",
-    "slug": "breaking-the-fast-2"
+    "slug": "breaking-the-fast-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-177.mp3"
+    ]
   },
   "h182": {
     "title": "A dinner guest's invocation for his host",
     "hisn": "182",
-    "slug": "a-dinner-guests-invocation-for-his-host"
+    "slug": "a-dinner-guests-invocation-for-his-host",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-182.mp3"
+    ]
   },
   "h183": {
     "title": "Invocation for someone who gives you drink or offers it to you",
     "hisn": "183",
-    "slug": "someone-who-gives-you-drink-or-offers-it-to-you"
+    "slug": "someone-who-gives-you-drink-or-offers-it-to-you",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-183.mp3"
+    ]
   },
   "h184": {
     "title": "Invocation for a family who invites you to break your fast with them",
     "hisn": "184",
-    "slug": "a-family-who-invites-you-to-break-your-fast-with-them"
+    "slug": "a-family-who-invites-you-to-break-your-fast-with-them",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-184.mp3"
+    ]
   },
   "h185": {
     "title": "Invocation for someone who offers you food when you are fasting, which you decline",
@@ -1485,17 +1989,26 @@
   "h186": {
     "title": "What to say when you are fasting and someone is rude to you",
     "hisn": "186",
-    "slug": "when-you-are-fasting-and-someone-is-rude-to-you"
+    "slug": "when-you-are-fasting-and-someone-is-rude-to-you",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-186.mp3"
+    ]
   },
   "h187": {
     "title": "Invocation for when you see the first dates of the season",
     "hisn": "187",
-    "slug": "when-you-see-the-first-dates-of-the-season"
+    "slug": "when-you-see-the-first-dates-of-the-season",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-187.mp3"
+    ]
   },
   "h190": {
     "title": "Invocation for the groom",
     "hisn": "190",
-    "slug": "groom"
+    "slug": "groom",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-190.mp3"
+    ]
   },
   "h191": {
     "title": "The groom’s supplication on the wedding night or when buying an animal",
@@ -1506,22 +2019,34 @@
         "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا جَبَلْتَهَا عَلَيْهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا جَبَلْتَهَا عَلَيْهِ",
         "roman": "Allāhumma innī asʾaluka khayrahā, wa khayra mā jabaltahā ʿalayhi, wa aʿūdhu bika min sharrihā, washarri mā jabaltahā ʿalayh"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-191.mp3"
     ]
   },
   "h192": {
     "title": "Invocation to be recited before intercourse",
     "hisn": "192",
-    "slug": "before-intercourse"
+    "slug": "before-intercourse",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-192.mp3"
+    ]
   },
   "h193": {
     "title": "Invocation for anger",
     "hisn": "193",
-    "slug": "anger"
+    "slug": "anger",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-193.mp3"
+    ]
   },
   "h194": {
     "title": "What to say if you see someone afflicted by misfortune",
     "hisn": "194",
-    "slug": "if-you-see-someone-afflicted-by-misfortune"
+    "slug": "if-you-see-someone-afflicted-by-misfortune",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-194.mp3"
+    ]
   },
   "h195": {
     "title": "What to say while sitting in an assembly",
@@ -1532,12 +2057,18 @@
         "arabic": "رَبِّ اغْفِرْ لِي، وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الغَفُورُ",
         "roman": "Rabbi ighfir lī, watub ʿalayya, innaka anta at-tawwābu l-ghafūr"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-195.mp3"
     ]
   },
   "h198": {
     "title": "Invocation for someone who does good to you",
     "hisn": "198",
-    "slug": "someone-who-does-good-to-you"
+    "slug": "someone-who-does-good-to-you",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-198.mp3"
+    ]
   },
   "h199": {
     "title": "Invocation for Allah's protection from the False Messiah",
@@ -1548,62 +2079,98 @@
   "h200": {
     "title": "Invocation for someone who tells you I love you for the sake of Allah",
     "hisn": "200",
-    "slug": "someone-who-tells-you-i-love-you-for-the-sake-of-allah"
+    "slug": "someone-who-tells-you-i-love-you-for-the-sake-of-allah",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-200.mp3"
+    ]
   },
   "h201": {
     "title": "Invocation for someone who offers you a share of his wealth",
     "hisn": "201",
-    "slug": "someone-who-offers-you-a-share-of-his-wealth"
+    "slug": "someone-who-offers-you-a-share-of-his-wealth",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-201.mp3"
+    ]
   },
   "h202": {
     "title": "Invocation (upon receipt of the loan) for someone who lends you money",
     "hisn": "202",
-    "slug": "receipt-of-the-loan-for-someone-who-lends-you-money"
+    "slug": "receipt-of-the-loan-for-someone-who-lends-you-money",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-202.mp3"
+    ]
   },
   "h203": {
     "title": "Invocation for fear of Shirk",
     "hisn": "203",
-    "slug": "fear-of-shirk"
+    "slug": "fear-of-shirk",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-203.mp3"
+    ]
   },
   "h204": {
     "title": "Invocation for someone who tells you: May Allah bless you",
     "hisn": "204",
-    "slug": "someone-who-tells-you-may-allah-bless-you"
+    "slug": "someone-who-tells-you-may-allah-bless-you",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-204.mp3"
+    ]
   },
   "h205": {
     "title": "Invocation against evil portent",
     "hisn": "205",
-    "slug": "evil-portent"
+    "slug": "evil-portent",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-205.mp3"
+    ]
   },
   "h208": {
     "title": "Invocation for entering a town or city",
     "hisn": "208",
-    "slug": "entering-a-town-or-city"
+    "slug": "entering-a-town-or-city",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-208.mp3"
+    ]
   },
   "h209": {
     "title": "Invocation for entering a market",
     "hisn": "209",
-    "slug": "entering-a-market"
+    "slug": "entering-a-market",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-209.mp3"
+    ]
   },
   "h210": {
     "title": "Invocation for when your vehicle or mount begins to fail",
     "hisn": "210",
-    "slug": "when-your-vehicle-or-mount-begins-to-fail"
+    "slug": "when-your-vehicle-or-mount-begins-to-fail",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-210.mp3"
+    ]
   },
   "h211": {
     "title": "The traveler's invocation for the one he leaves behind",
     "hisn": "211",
-    "slug": "travelers-invocation-for-the-one-he-leaves-behind"
+    "slug": "travelers-invocation-for-the-one-he-leaves-behind",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-211.mp3"
+    ]
   },
   "h212": {
     "title": "The resident's invocations for the traveler",
     "hisn": "212",
-    "slug": "residents-invocations-for-the-traveler-1"
+    "slug": "residents-invocations-for-the-traveler-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-212.mp3"
+    ]
   },
   "h213": {
     "title": "The resident's invocations for the traveler",
     "hisn": "213",
-    "slug": "residents-invocations-for-the-traveler-2"
+    "slug": "residents-invocations-for-the-traveler-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-213.mp3"
+    ]
   },
   "h214": {
     "title": "Glorifying and magnifying Allah on the journey",
@@ -1614,12 +2181,18 @@
   "h215": {
     "title": "The traveler's invocation at dawn",
     "hisn": "215",
-    "slug": "travelers-invocation-at-dawn"
+    "slug": "travelers-invocation-at-dawn",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-215.mp3"
+    ]
   },
   "h216": {
     "title": "Invocation for a layover (stopping along the way) on the journey",
     "hisn": "216",
-    "slug": "a-layover-stopping-along-the-way-on-the-journey"
+    "slug": "a-layover-stopping-along-the-way-on-the-journey",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-216.mp3"
+    ]
   },
   "h217": {
     "title": "What to say upon returning from a Journey",
@@ -1630,6 +2203,9 @@
         "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنا حَامِدُونَ، صَدَقَ اللَّهُ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزابَ وَحْدَهُ",
         "roman": "Lā ilāha illā llāhu waḥdahu lā sharīka lahu, lahu l-mulku, walahu l-ḥamdu, wahuwa ʿalā kulli shayʾin qadīrun, āyibūna, tāʾibūna, ʿābidūna, li-rabbin ḥāmidūna, ṣadaqa llāhu waʿdahu, wa naṣara ʿabdahu, wa hazama l-ʾaḥzba waḥdah"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-217.mp3"
     ]
   },
   "h218": {
@@ -1676,6 +2252,9 @@
         "arabic": "وَعَلَيْكُمْ",
         "roman": "Wa ʿalaykum"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-227.mp3"
     ]
   },
   "h228": {
@@ -1693,6 +2272,9 @@
         "arabic": "اللَّهُمَّ فَأَيُّمَا مُؤْمِنٍ سَبَبْتُهُ فَاجْعَلْ ذَلِكَ لَهُ قُرْبَةً إِلَيْكَ يَوْمَ الْقِيَامَةِ",
         "roman": "Allāhumma fa ayyumā muʾminin sababtuhu fa ijʿal dhālika lahu qurbatan ilayka yawma l-qiyāmah"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-230.mp3"
     ]
   },
   "h231": {
@@ -1704,17 +2286,26 @@
         "arabic": "أَحْسِبُ فُلاَناً وَاللَّهُ حَسِيبُهُ، وَلاَ أُزَكِّي عَلَى اللَّهِ أَحَداً",
         "roman": "Aḥsibu fulānan wa-llāhu ḥasībuhu, walā uzakkī ʿalā llāhi aḥadā"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-231.mp3"
     ]
   },
   "h232": {
     "title": "What a Muslim should say when he is praised",
     "hisn": "232",
-    "slug": "what-a-muslim-should-say-when-he-is-praised"
+    "slug": "what-a-muslim-should-say-when-he-is-praised",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-232.mp3"
+    ]
   },
   "h233": {
     "title": "The pilgrim's announcement of his arrival for Hajj or Umrah",
     "hisn": "233",
-    "slug": "pilgrims-announcement-of-his-arrival-for-hajj-or-umrah"
+    "slug": "pilgrims-announcement-of-his-arrival-for-hajj-or-umrah",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-233.mp3"
+    ]
   },
   "h234": {
     "title": "Saying Allahu Akbar when passing the Black Stone",
@@ -1754,12 +2345,18 @@
   "h240": {
     "title": "What to say when surprised or startled",
     "hisn": "240",
-    "slug": "when-surprised-or-startled-1"
+    "slug": "when-surprised-or-startled-1",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-240.mp3"
+    ]
   },
   "h241": {
     "title": "What to say when surprised or startled",
     "hisn": "241",
-    "slug": "when-surprised-or-startled-2"
+    "slug": "when-surprised-or-startled-2",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-241.mp3"
+    ]
   },
   "h242": {
     "title": "What to say when something that pleases you happens",
@@ -1782,6 +2379,9 @@
         "roman": "Aʿūdhu bi-llāhi wa qudratihi min sharri mā ajidu wa uḥādhir",
         "label": "Seven times"
       }
+    ],
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-243.mp3"
     ]
   },
   "h244": {
@@ -1793,12 +2393,18 @@
   "h246": {
     "title": "What to say when slaughtering or sacrificing an animal",
     "hisn": "246",
-    "slug": "when-slaughtering-or-sacrificing-an-animal"
+    "slug": "when-slaughtering-or-sacrificing-an-animal",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-246.mp3"
+    ]
   },
   "h247": {
     "title": "What to say to foil the devil's plots",
     "hisn": "247",
-    "slug": "foil-the-devils-plots"
+    "slug": "foil-the-devils-plots",
+    "audio": [
+      "https://audio.opendua.org/hisn/v0.0.3/OD-247.mp3"
+    ]
   },
   "h267": {
     "title": "Types of goodness and good etiquette for community life",
