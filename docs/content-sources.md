@@ -31,3 +31,7 @@ Licence https://opendua.org/licence/data
 Attribution is included in public/data/LICENSE.txt.
 
 The reader links Muhammad Jumah recordings when the pinned OpenDua catalogue associates a recording with the displayed wording. Morning and evening variants are matched separately. Links open the publisher's recording online. The Arabic, Roman and source notes are bundled for offline use.
+
+## Roman spelling cross-check
+
+Targeted corrections were checked against the stored Arabic and the published Hisn al-Muslim references. See [opening prayer 30](https://sunnah.com/hisn:30), [morning remembrance 85](https://sunnah.com/hisn:85), [bedtime 108](https://sunnah.com/hisn:108), [distress 120](https://sunnah.com/hisn:120) and [sacrifice 246](https://sunnah.com/hisn:246). Where editions differ, Tilawah follows the Arabic displayed in the app, such as the morning and evening endings in [Tirmidhi 3391](https://sunnah.com/tirmidhi:3391). These corrections are bundled with the existing offline Roman dataset. This pass does not establish an independent review of every entry.
