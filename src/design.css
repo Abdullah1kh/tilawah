@@ -1,13 +1,15 @@
-/* Tilawah's reading surfaces share a paper, plum and warm brass palette. */
+/* Forest green from the Tilawah logo, with cream paper and brass accents. */
 :root{
- --paper:#f7f3ef;--card:#fffcf9;--ink:#282340;--muted:#615970;
- --green:#554383;--green-soft:#eae1f3;--line:#dfd5e6;--gold:#865529;
- --cover:#2d2346;--cover-ink:#fff8ed;--cover-muted:#ded0ed;--cover-rule:#695776;
+ --brand:#174c40;
+ --paper:#faf6ee;--card:#fffdf7;--ink:#202c26;--muted:#546259;
+ --green:var(--brand);--green-soft:#e4eee6;--line:#d8e0d5;--gold:#835021;
+ --cover:var(--brand);--cover-ink:#fff8e9;--cover-muted:#dae9db;--cover-rule:#52796c;
+ --cover-accent:#f3c894;
 }
 :root[data-theme=dark]{
- --paper:#1a1623;--card:#241e31;--ink:#f5ebff;--muted:#c9b9d7;
- --green:#dcc9ff;--green-soft:#3c304a;--line:#554363;--gold:#f0bf83;
- --cover:#302344;--cover-ink:#fdf2fc;--cover-muted:#ddd0e9;--cover-rule:#796485;
+ --paper:#121e1a;--card:#1b2b24;--ink:#f4f4e9;--muted:#b9cabb;
+ --green:#acd8bd;--green-soft:#294337;--line:#3c564a;--gold:#f0bf83;
+ --cover:#173e35;--cover-ink:#fff8e9;--cover-muted:#d3e7d8;--cover-rule:#5b8271;
 }
 ::selection{color:var(--ink);background:var(--green-soft)}
 :root{accent-color:var(--green)}
@@ -101,14 +103,14 @@ a{text-underline-offset:.2em}
 .resume-location strong{font-size:1rem;line-height:1.25}
 .resume-location small{margin-top:6px;font-size:.75rem;line-height:1.35}
 .resume-script{font:1.6rem/1.6 AmiriQuran,serif}
-.resume-arrow{display:grid;place-items:center;border-radius:50%;width:46px;height:46px;background:#e9d9f0;transition:transform .18s ease-out}
+.resume-arrow{display:grid;place-items:center;border-radius:50%;width:46px;height:46px;background:var(--green-soft);transition:transform .18s ease-out}
 .resume-row:hover .resume-arrow{transform:translateX(3px)}
 .reading-home .daily-panel{padding:19px 0 0}
 .reading-home .daily-panel p,.reading-home .daily-line small{color:var(--cover-muted)}
-.reading-home .daily-panel .hasanat-icon{color:#ffe0aa;--hasanat-cutout:var(--cover)}
+.reading-home .daily-panel .hasanat-icon{color:var(--cover-accent);--hasanat-cutout:var(--cover)}
 .reading-home .daily-panel progress,.reading-home progress::-webkit-progress-bar{background:var(--cover-rule)}
-.reading-home progress::-webkit-progress-value{background:#f3c894}
-.reading-home progress::-moz-progress-bar{background:#f3c894}
+.reading-home progress::-webkit-progress-value{background:var(--cover-accent)}
+.reading-home progress::-moz-progress-bar{background:var(--cover-accent)}
 .daily-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;margin:31px 0}
 .daily-layout h2{margin:0;font-size:1.18rem}
 .daily-layout .section-heading{display:flex;align-items:center;margin-bottom:8px}
@@ -272,12 +274,6 @@ a{text-underline-offset:.2em}
 .dua-count-row{display:flex;justify-content:flex-end;margin-top:8px}
 .dua-count-row .counter{position:static;min-height:44px}
 
-/* Warm paper and brass connect the dashboard, index and reading surfaces. */
-:root:not([data-theme=dark]){
- --paper:#faf6ee;--card:#fffdf7;--ink:#302824;--muted:#67594f;
- --green:#73512e;--green-soft:#f3e7d2;--line:#e8dac7;--gold:#835021;
- --cover:#4a314a;--cover-ink:#fff6e7;--cover-muted:#f1dfec;--cover-rule:#8b6784;
-}
 .today-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 18px;padding:8px 4px;border-block:1px solid var(--line)}
 .today-dock button{display:grid;justify-items:center;align-content:start;gap:7px;min-height:65px;padding:5px 2px;font-size:.75rem;font-weight:650;text-align:center}
 .today-dock button>span{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:var(--green-soft);color:var(--green);font-size:1.25rem}
