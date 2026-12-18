@@ -247,3 +247,12 @@ a{text-underline-offset:.2em}
 .read-actions button[aria-disabled="true"]{cursor:wait;opacity:.8}
 .reader-feedback.field-error{color:var(--danger,#ab3636)}
 @media(min-width:960px){.today-primary{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}}
+
+.dua-purpose{margin:0 0 12px;color:var(--green);font-size:1rem;font-weight:650;line-height:1.4}
+.dua-recitation>.muted{margin:0 0 8px;font-size:.79rem}
+.dua-reference{margin-top:14px;border-top:1px solid var(--line);font-size:.84rem}
+.dua-reference summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--green);cursor:pointer}
+.dua-reference summary::-webkit-details-marker{display:none}
+.dua-reference summary::after{content:'+';margin-inline-start:auto}
+.dua-reference[open] summary::after{content:'−'}
+.dua-reference-body>p{margin:3px 0 9px}

@@ -21,3 +21,11 @@ Amiri Quran Regular by Khaled Hosny, SIL Open Font License 1.1. Source: https://
 Run `node scripts/verify-content.mjs`. Checks all chapter lengths, verse IDs, nonempty strings, total count, and recorded SHA-256 checksums. This verifies dataset integrity/alignment, not scholarly correctness. Consult the source publishers for corrections; never edit scripture to fix display issues.
 
 Simple Roman uses Quran Foundation resource 57, with plain apostrophes for its ayn and hamza markers. Published dua transliterations come from Fitrahive dua-dhikr, commit 326251f2cf995587304bc55facd8322028d209e4. Entries were matched by Arabic letters and are displayed only for the stored Arabic strings. The dataset license is in public/data/fitrahive-LICENSE.txt.
+
+## Dua purposes and offline Roman text
+
+OpenDua v0.0.5 supplies Hisn al-Muslim entry titles, references and Roman text. Tilawah adapts the spelling for plain Roman and uses only full wording matches or identified recitation excerpts. Excerpts keep the matching Arabic beside the Roman, with the complete entry accessible under Source and context. Alternate morning and evening text is labelled. Instructions and narrations are identified by type and do not present the surrounding prose as a recitation. Original Arabic entries remain in azkar.json.
+
+Catalogue https://opendua.org/v0.0.5/catalogue.json
+Licence https://opendua.org/licence/data
+Attribution is included in public/data/LICENSE.txt.
